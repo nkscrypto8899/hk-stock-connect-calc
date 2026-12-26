@@ -1,28 +1,53 @@
 {
- "last_run_at": "2026-12-26T15:07:57+08:00",
- "last_run_hkt": "2026-12-26 15:07 HKT",
+ "last_run_at": "2026-12-26T18:18:00+08:00",
+ "last_run_hkt": "2026-12-26 18:18 HKT",
  "last_run_date": "2026-12-26",
  "last_completed_trade_date": "2026-12-24",
  "last_summary": {
-  "total": 8,
+  "total": 14,
   "reached": 3,
   "near": 0,
   "far": 5,
-  "error": 0,
+  "error": 6,
   "stale": 0,
   "latestLastDate": "2026-12-24"
  },
  "last_refresh": {
-  "at": "2026-12-26T15:07:48+08:00",
-  "total": 8,
+  "at": "2026-12-26T18:17:41+08:00",
+  "total": 14,
   "success": 8,
-  "failed": 0,
+  "failed": 6,
   "history_start": "2024-12-26",
-  "errors": []
+  "errors": [
+   {
+    "code": "HK.03917",
+    "error": "日線抓取失敗：騰訊 proxy：騰訊 proxy 日線失敗：ValueError: no day rows；騰訊 web：騰訊 web 日線失敗：ValueError: no day rows；東方財富：Failed to perform, curl: (56) Connection closed abruptly. See https://curl.se/libcurl/c/libcurl-errors.html first for more details."
+   },
+   {
+    "code": "HK.09875",
+    "error": "日線抓取失敗：騰訊 proxy：騰訊 proxy 日線失敗：ValueError: no day rows；騰訊 web：騰訊 web 日線失敗：ValueError: no day rows；東方財富：Failed to perform, curl: (56) Connection closed abruptly. See https://curl.se/libcurl/c/libcurl-errors.html first for more details."
+   },
+   {
+    "code": "HK.03257",
+    "error": "日線抓取失敗：騰訊 proxy：騰訊 proxy 日線失敗：ValueError: no day rows；騰訊 web：騰訊 web 日線失敗：ValueError: no day rows；東方財富：Failed to perform, curl: (56) Connection closed abruptly. See https://curl.se/libcurl/c/libcurl-errors.html first for more details."
+   },
+   {
+    "code": "HK.03671",
+    "error": "日線抓取失敗：騰訊 proxy：騰訊 proxy 日線失敗：ValueError: no day rows；騰訊 web：騰訊 web 日線失敗：ValueError: no day rows"
+   },
+   {
+    "code": "HK.06155",
+    "error": "日線抓取失敗：騰訊 proxy：騰訊 proxy 日線失敗：ValueError: no day rows；騰訊 web：騰訊 web 日線失敗：ValueError: no day rows"
+   },
+   {
+    "code": "HK.06678",
+    "error": "日線抓取失敗：騰訊 proxy：騰訊 proxy 日線失敗：ValueError: no day rows；騰訊 web：騰訊 web 日線失敗：ValueError: no day rows"
+   }
+  ]
  },
  "last_export": {
-  "at": "2026-12-26T15:07:57+08:00",
-  "stocks": 8,
+  "at": "2026-12-26T18:18:00+08:00",
+  "stocks": 14,
   "rows": 2062,
   "docs_dir": "docs"
  },
