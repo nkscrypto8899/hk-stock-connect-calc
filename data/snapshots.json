@@ -14,7 +14,7 @@
   "lot_size": 2000,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.01770": {
   "code": "HK.01770",
@@ -31,7 +31,7 @@
   "lot_size": 50,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.02546": {
   "code": "HK.02546",
@@ -48,7 +48,7 @@
   "lot_size": 1000,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.00400": {
   "code": "HK.00400",
@@ -65,7 +65,7 @@
   "lot_size": 1000,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.00977": {
   "code": "HK.00977",
@@ -82,7 +82,7 @@
   "lot_size": 50,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.02065": {
   "code": "HK.02065",
@@ -99,7 +99,7 @@
   "lot_size": 500,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.03275": {
   "code": "HK.03275",
@@ -116,7 +116,7 @@
   "lot_size": 100,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  },
  "HK.09621": {
   "code": "HK.09621",
@@ -133,6 +133,6 @@
   "lot_size": 500,
   "currency": "HKD",
   "suspension": false,
-  "fetched_at": "2026-12-26T15:06:28+08:00"
+  "fetched_at": "2026-12-26T15:07:48+08:00"
  }
 }

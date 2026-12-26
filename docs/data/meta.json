@@ -2,8 +2,8 @@
  "ok": true,
  "static": true,
  "site_title": "入通價 · 目標流通市值計算工具",
- "generated_at": "2026-12-26T15:06:30+08:00",
- "generated_at_hkt": "2026-12-26 15:06 HKT",
+ "generated_at": "2026-12-26T15:07:57+08:00",
+ "generated_at_hkt": "2026-12-26 15:07 HKT",
  "expected_last_date": "2026-12-24",
  "latest_completed_trade_date": "2026-12-24",
  "config": {
@@ -32,7 +32,7 @@
     "firstDate": "2023-09-26",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -51,7 +51,7 @@
     "lotSize": 2000,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -63,7 +63,7 @@
     "firstDate": "2026-07-09",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -82,7 +82,7 @@
     "lotSize": 50,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -94,7 +94,7 @@
     "firstDate": "2025-12-19",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -113,7 +113,7 @@
     "lotSize": 1000,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -125,7 +125,7 @@
     "firstDate": "2023-09-26",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -144,7 +144,7 @@
     "lotSize": 1000,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -156,7 +156,7 @@
     "firstDate": "2026-12-08",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -175,7 +175,7 @@
     "lotSize": 50,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -187,7 +187,7 @@
     "firstDate": "2026-11-12",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -206,7 +206,7 @@
     "lotSize": 500,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -218,7 +218,7 @@
     "firstDate": "2026-12-04",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -237,7 +237,7 @@
     "lotSize": 100,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   },
   {
@@ -249,7 +249,7 @@
     "firstDate": "2026-11-09",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -268,7 +268,7 @@
     "lotSize": 500,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    }
   }
  ],
@@ -308,7 +308,7 @@
    "liveChangePct": 6.0,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 13,
    "live": {
     "lastPrice": 321.6,
@@ -323,14 +323,14 @@
     "lotSize": 50,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 13,
     "firstDate": "2026-12-08",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -372,7 +372,7 @@
    "liveChangePct": 2.82,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 34,
    "live": {
     "lastPrice": 25.52,
@@ -387,14 +387,14 @@
     "lotSize": 500,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 34,
     "firstDate": "2026-11-09",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -436,7 +436,7 @@
    "liveChangePct": 14.0,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 31,
    "live": {
     "lastPrice": 39.9,
@@ -451,14 +451,14 @@
     "lotSize": 500,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 31,
     "firstDate": "2026-11-12",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -500,7 +500,7 @@
    "liveChangePct": -0.97,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 250,
    "live": {
     "lastPrice": 19.33,
@@ -515,14 +515,14 @@
     "lotSize": 1000,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 250,
     "firstDate": "2025-12-19",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -564,7 +564,7 @@
    "liveChangePct": -1.56,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 15,
    "live": {
     "lastPrice": 12.0,
@@ -579,14 +579,14 @@
     "lotSize": 100,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 15,
     "firstDate": "2026-12-04",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -628,7 +628,7 @@
    "liveChangePct": 10.11,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 119,
    "live": {
     "lastPrice": 134.0,
@@ -643,14 +643,14 @@
     "lotSize": 50,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 119,
     "firstDate": "2026-07-09",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -692,7 +692,7 @@
    "liveChangePct": 2.37,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 800,
    "live": {
     "lastPrice": 2.375,
@@ -707,14 +707,14 @@
     "lotSize": 1000,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 800,
     "firstDate": "2023-09-26",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -756,7 +756,7 @@
    "liveChangePct": -1.83,
    "quoteTime": "2026/12/24 11:59:59",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "cacheRows": 800,
    "live": {
     "lastPrice": 8.315,
@@ -771,14 +771,14 @@
     "lotSize": 2000,
     "currency": "HKD",
     "suspension": false,
-    "fetchedAt": "2026-12-26T15:06:28+08:00"
+    "fetchedAt": "2026-12-26T15:07:48+08:00"
    },
    "stats": {
     "rows": 800,
     "firstDate": "2023-09-26",
     "lastDate": "2026-12-24",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-26T15:06:28+08:00",
+    "fetchedAt": "2026-12-26T15:07:48+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-24",
     "error": "",
@@ -801,7 +801,7 @@
    "filename": "HK_01851.csv",
    "rows": 800,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_01851.json"
   },
   {
@@ -811,7 +811,7 @@
    "filename": "HK_01770.csv",
    "rows": 119,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_01770.json"
   },
   {
@@ -821,7 +821,7 @@
    "filename": "HK_02546.csv",
    "rows": 250,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_02546.json"
   },
   {
@@ -831,7 +831,7 @@
    "filename": "HK_00400.csv",
    "rows": 800,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_00400.json"
   },
   {
@@ -841,7 +841,7 @@
    "filename": "HK_00977.csv",
    "rows": 13,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_00977.json"
   },
   {
@@ -851,7 +851,7 @@
    "filename": "HK_02065.csv",
    "rows": 31,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_02065.json"
   },
   {
@@ -861,7 +861,7 @@
    "filename": "HK_03275.csv",
    "rows": 15,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_03275.json"
   },
   {
@@ -871,7 +871,7 @@
    "filename": "HK_09621.csv",
    "rows": 34,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-26T15:06:28+08:00",
+   "fetchedAt": "2026-12-26T15:07:48+08:00",
    "url": "data/kline/HK_09621.json"
   }
  ]
