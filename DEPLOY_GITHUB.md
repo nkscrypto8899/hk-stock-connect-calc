@@ -1,0 +1,214 @@
+# 部署到 GitHub 及 GitHub Pages
+
+本文件記錄把 `hk-stock-connect-calc` 上 GitHub、開啟 GitHub Pages、啟用每日自動更新及可選 Telegram 通知的完整步驟。
+以下指令以 Windows PowerShell 為例；`gh` CLI 需先登入（`gh auth login`，需要 `repo` 及 `workflow` scope）。
+
+- Repo：<https://github.com/nkscrypto8899/hk-stock-connect-calc>
+- Pages：<https://nkscrypto8899.github.io/hk-stock-connect-calc/>
+
+---
+
+## 0. 整體流程
+
+```
+GitHub Actions（cron 09:20 UTC / 17:20 HKT，週一至五）
+  └─ python -X utf8 backend/daily_job.py
+       1. 騰訊免費快照：名稱、總股數、流通股數、每手
+       2. 騰訊未復權日線（主：newfqkline；備援：web kline／東財），剔除未完成 K 線
+       3. 寫 data/cache/HK_xxxxx.csv（18 欄）、data/snapshots.json
+       4. 計算 N、R、現有日均流通市值、所需未來日均流通市值、所需股價、溢價、狀態
+       5. 匯出 docs/：index.html、data/site.js、data/meta.json、data/kline/*.json、.nojekyll
+       6. 以結果指紋去重後發 Telegram（如有設定 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID）
+       7. 寫 data/state.json
+  └─ commit + push：docs/、data/cache/、data/snapshots.json、data/watchlist.csv、data/config.csv、data/state.json
+GitHub Pages（main 分支 /docs）
+  └─ https://nkscrypto8899.github.io/hk-stock-connect-calc/（唯讀、免伺服器）
+```
+
+- 不需要 Futu OpenD、不需要任何伺服器；本機亦可以 `start.bat` 啟動 FastAPI Dashboard。
+- `data/cache/`、`docs/`、`data/state.json`、`data/snapshots.json` 都有 commit（`.gitignore` 沒有忽略它們），GitHub Actions 才能接續更新及部署 Pages。
+- 如日後想縮小 repo：可改為在 Actions 用 `actions/cache` 快取 `data/cache`，但首次或 cache 失效時需重新下載；本 repo 的日線快取約 400KB，直接 commit 最簡單可靠。
+
+---
+
+## 1. 首次建立 repo 並 push
+
+```powershell
+cd "C:\Users\Admin\Desktop\股票研究\入通價\hk-stock-connect-calc"
+
+# 確認 repo 未存在
+gh repo view nkscrypto8899/hk-stock-connect-calc
+
+# 初始化 git
+git init -b main
+git add .
+git status            # 確認 docs/、data/cache/、data/state.json 有加入；output/、__pycache__ 被忽略
+git commit -m "feat: 入通價 hk-stock-connect-calc — 免費騰訊數據、無 Futu API、GitHub Actions + Pages"
+
+# 建立公開 repo 並 push
+gh repo create nkscrypto8899/hk-stock-connect-calc --public --source . --remote origin --push
+```
+
+如 repo 已存在：
+
+```powershell
+git remote add origin https://github.com/nkscrypto8899/hk-stock-connect-calc.git
+git push -u origin main
+```
+
+---
+
+## 2. 開啟 GitHub Pages（main / docs）
+
+```powershell
+gh api -X POST repos/nkscrypto8899/hk-stock-connect-calc/pages `
+  -f "source[branch]=main" -f "source[path]=/docs"
+
+# 檢查設定（回傳 JSON 有 "html_url": "https://nkscrypto8899.github.io/hk-stock-connect-calc/"）
+gh api repos/nkscrypto8899/hk-stock-connect-calc/pages
+```
+
+亦可在網頁操作：**Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`／`/docs` → Save**。
+
+第一次部署需 1–3 分鐘；亦可要求重建：
+
+```powershell
+gh api -X POST repos/nkscrypto8899/hk-stock-connect-calc/pages/builds
+```
+
+驗證：
+
+```powershell
+curl.exe -I https://nkscrypto8899.github.io/hk-stock-connect-calc/
+curl.exe -I https://nkscrypto8899.github.io/hk-stock-connect-calc/data/site.js
+curl.exe -s https://nkscrypto8899.github.io/hk-stock-connect-calc/data/meta.json
+```
+
+---
+
+## 3. 啟用及手動測試 GitHub Actions
+
+Workflow 檔案：`.github/workflows/daily.yml`（名稱 `HK Stock Connect Calc Daily`）。
+
+```powershell
+# 列出 workflow
+gh workflow list
+
+# 手動觸發（正式：刷新＋匯出＋通知，會 commit）
+gh workflow run daily.yml
+
+# 只演練（不發 Telegram、不 commit）
+gh workflow run daily.yml -f dry_run=true
+
+# 只用現有快取重新計算＋匯出（不抓網，會 commit）
+gh workflow run daily.yml -f skip_refresh=true
+
+# 查看最近執行結果
+gh run list --workflow daily.yml --limit 5
+gh run view --log-failed
+```
+
+Workflow 會在以下情況自動執行：
+
+- 週一至五 09:20 UTC（17:20 HKT，收市後）。GitHub 免費 cron 可能延遲，如見未更新可手動 Run workflow。
+- `workflow_dispatch` 手動觸發。
+
+Commit 由 `github-actions[bot]` 進行，訊息格式 `chore(daily): 入通價更新 YYYY-MM-DD`。
+
+---
+
+## 4. 設定 Telegram 通知（可選）
+
+1. Telegram 找 **@BotFather** → `/newbot` → 取得 bot token（格式 `123456789:AA...`）。
+2. 把 bot 加入你的群組／channel，或直接與 bot 對話；取得 chat id（最簡單：把 bot 加入群組後查看 `https://api.telegram.org/bot<TOKEN>/getUpdates` 的 `chat.id`；個人 chat 為正數，群組為 `-100...`）。
+3. GitHub repo → **Settings → Secrets and variables → Actions**：
+   - **Secrets**：`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`（多個 chat id 用逗號分隔）。
+   - **Variables（可選）**：`RT_SITE_URL`＝`https://nkscrypto8899.github.io/hk-stock-connect-calc/`（用於訊息底部連結；不設定亦會自動用 Pages URL）。
+4. 手動觸發測試：
+
+```powershell
+gh workflow run daily.yml -f force_notify=true
+gh run list --workflow daily.yml --limit 1
+```
+
+本機測試：
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN = "123456:ABC..."
+$env:TELEGRAM_CHAT_ID   = "987654321"
+python -X utf8 backend\daily_job.py --test-send
+python -X utf8 backend\daily_job.py --dry-run     # 印出訊息預覽，不發送
+```
+
+- 通知去重：同一「最後交易日＋設定＋各股計算結果」只發一次；`force_notify`／`--force-send` 可強制重發。
+- 若在 GitHub 要用 `--force-send` 而 Telegram 發送失敗，state 不會更新 `last_sent_key`，下次會再試。
+- 臨時停用通知：設定 repo Variable `RT_DISABLE_NOTIFY=1` 或 workflow 輸入 `dry_run=true`。
+
+---
+
+## 5. 更新設定或觀察名單
+
+### 修改計算設定（起始日／目標日／目標市值／假日表）
+
+- 本機：Dashboard 改日期／市值 →「💾 儲存為預設」→ commit push `data/config.csv`。
+- 或直接編輯 GitHub 上 `data/config.csv`（`key,value` 格式）：
+
+```csv
+key,value
+start_date,2026-07-01
+target_date,2026-12-31
+target_circ,93.0
+holidays,2026-01-01;2026-02-17;...
+default_days,365
+```
+
+### 新增／移除股票
+
+- 本機 Dashboard 新增／刪除後 commit push（會更新 `data/watchlist.csv`、`data/cache/`、`data/snapshots.json`）。
+- 或直接編輯 `data/watchlist.csv`：
+
+```csv
+code
+HK.01851
+HK.01770
+HK.02546
+```
+
+- 或在 GitHub repo 用 `gh`：
+
+```powershell
+gh api repos/nkscrypto8899/hk-stock-connect-calc/contents/data/watchlist.csv --jq .content   # 只讀示範
+```
+
+最簡單是修改 `data/watchlist.csv` 後，手動觸發 `gh workflow run daily.yml`；Actions 會自動下載新股日線並更新 `docs/`。
+
+### 修改前端後重新匯出 docs/
+
+```powershell
+python -X utf8 backend\export_static.py        # 只重新匯出 docs/（用現有快取）
+git add docs frontend && git commit -m "feat: update dashboard UI" && git push
+```
+
+> `docs/index.html` 是「內嵌 CSS／JS ＋ data/site.js」的單一檔案；改動 `frontend/*` 後必須重新執行 `export_static.py` 或 `daily_job.py`，Pages 才會更新。
+
+---
+
+## 6. 常見問題
+
+| 問題 | 處理 |
+|---|---|
+| Pages 顯示 404 | 確認 Settings → Pages 已設 `main`／`/docs`；等 1–3 分鐘；`docs/.nojekyll` 存在；`docs/index.html` 已 push |
+| Actions 失敗：`pip install` | 檢查 `requirements.txt`；workflow 用 Python 3.12 |
+| Actions 顯示部分股票失敗 | `daily_job` 以 0 退出並保留舊快取，Dashboard 標「⏳ 快取未更新」；稍後手動 `gh workflow run daily.yml` 重試 |
+| 全部刷新失敗且無任何日線 | `daily_job` 退出碼 2、workflow 失敗；檢查騰訊網絡／API 欄位變動，或先 `skip_refresh=true` 用舊快取匯出 |
+| 靜態版看不到資料 | 打開 browser console 看 `data/site.js` 是否 404；`docs/index.html` 必須有 `window.__RT_STATIC__ = true` 及 `<script src="data/site.js">`；可 local 用 `start` 或雙擊 `docs/index.html`（site.js 經 file:// 亦可）測試 |
+| 想改回 QFQ 數據 | 本版刻意用 raw 價；如需 QFQ 可自行在 `free_data.py` 改用騰訊 `qfq` 端點（`newfqkline` 已是 raw，需另接），並在 README 說明差異 |
+| 本機 8765 埠被佔用 | `python backend\app.py --port 9000`；或 `stop.bat` 停止舊程序 |
+| 通知重複／收不到 | 檢查 Secrets 名稱是否正確、bot 是否在群組；用 `--test-send` 測試；去重只針對相同結果指紋，市況變動會再發 |
+
+---
+
+## 7. 安全及私隱
+
+- 只使用公開市場數據及公開 GitHub Pages；不要把 Telegram token 寫入檔案或 commit（只用環境變數／GitHub Secrets）。
+- 請勿把個人資料、付費數據或券商 API 密鑰放入 repo。

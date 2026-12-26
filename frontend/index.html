@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="入通價：以騰訊免費行情計算港股入通（目標日均流通市值）所需股價與溢價，無需 Futu API。" />
+    <title>入通價 · 目標流通市值計算工具</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!--RT_STATIC_INJECT-->
+    <div class="container">
+      <!-- Top bar -->
+      <div class="top-bar" id="topBar">
+        <span class="title">📈 入通價 <span class="title-sub">目標流通市值計算工具</span></span>
+        <span class="mode-badge" id="modeBadge">載入中…</span>
+        <span style="flex: 1"></span>
+        <div class="controls">
+          <label>起始日期 <input type="date" id="startDate" /></label>
+          <label>目標日期 <input type="date" id="targetDate" /></label>
+          <label
+            >目標市值
+            <input type="number" id="targetCirc" step="0.1" min="0" /> 億</label
+          >
+          <button class="btn" id="recalcBtn" title="以目前日期／市值重新計算">⟳ 重新計算</button>
+          <button class="btn" id="saveDefaultsBtn" title="寫入 data/config.csv">💾 儲存為預設</button>
+          <label class="btn" id="loadBtn" tabindex="0" role="button" title="匯入本機 CSV（支援舊版 Futu 14 欄及新版快取格式）">
+            📂 匯入 CSV
+            <input type="file" id="fileInput" accept=".csv,text/csv" multiple style="display: none" />
+          </label>
+          <button class="btn btn-outline" id="themeToggle">🌙 深色</button>
+        </div>
+      </div>
+
+      <!-- Info strip -->
+      <div class="info-strip" id="infoStrip">正在載入資料…</div>
+
+      <!-- Summary cards -->
+      <div class="summary-cards" id="summaryCards"></div>
+
+      <!-- Add / refresh tools -->
+      <div class="card" id="addStockCard">
+        <div class="card-title">
+          ⚡ 免費數據工具
+          <span class="hint">騰訊行情快照＋未復權日線 · 完全無需 Futu API／OpenD</span>
+        </div>
+        <div class="add-stock-bar" id="localTools" style="display: none">
+          <input
+            type="text"
+            id="newCode"
+            placeholder="股票代碼，例：700 / HK.00700 / 01851（可用逗號批量）"
+            autocomplete="off"
+          />
+          <button class="btn btn-primary" id="addStockBtn">➕ 新增並下載</button>
+          <button class="btn" id="refreshAllBtn">⟳ 刷新全部</button>
+          <button class="btn" id="exportOverviewBtn">⬇ 匯出總覽 CSV</button>
+          <span class="add-status" id="addStatus"></span>
+          <span style="flex: 1"></span>
+          <span class="server-badge" id="serverBadge">檢查伺服器中…</span>
+        </div>
+        <div class="add-stock-bar static-note" id="staticTools" style="display: none">
+          <span>📖 GitHub Pages 唯讀模式：數據由 GitHub Actions 於每個交易日收市後自動抓取及更新；新增／刪除股票請修改 repo 的 <code>data/watchlist.csv</code>。</span>
+          <span style="flex: 1"></span>
+          <button class="btn" id="exportOverviewBtnStatic">⬇ 匯出總覽 CSV</button>
+        </div>
+      </div>
+
+      <!-- Drop zone (shown when no data) -->
+      <div class="drop-zone" id="dropZone">
+        📁 將 CSV 檔案（或資料夾）拖曳到此處，或點擊上方「匯入 CSV」離線計算<br />
+        <small>支援舊版 Futu 14 欄 CSV 及本工具新版快取 CSV（18 欄）</small>
+      </div>
+
+      <!-- Overview -->
+      <div class="card" id="overviewCard" style="display: none">
+        <div class="card-title">📊 總覽列表 <span id="stockCount"></span></div>
+        <div style="overflow-x: auto">
+          <table>
+            <thead>
+              <tr id="overviewHeader"></tr>
+            </thead>
+            <tbody id="overviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card" id="chartCard" style="display: none">
+        <div class="card-title">📈 股價圖（未復權日線） <span id="chartTitle"></span></div>
+        <div class="chart-wrap" id="chartWrap">
+          <canvas id="chartCanvas" height="380"></canvas>
+        </div>
+      </div>
+
+      <!-- Detail -->
+      <div class="card detail-panel" id="detailPanel">
+        <div class="card-title" id="detailTitle">📈 單股明細</div>
+        <div class="detail-grid" id="detailGrid"></div>
+        <div class="refresh-bar" id="refreshBar">
+          <span>📄 <span class="fname" id="csvFilename">—</span></span>
+          <button class="btn" id="refreshBtn">🔄 刷新此股</button>
+          <button class="btn" id="downloadStockBtn">⬇ 下載此股 CSV</button>
+          <button class="btn" id="copyCmdBtn">📋 複製命令</button>
+          <span class="copy-toast" id="copyToast"></span>
+          <div style="flex: 1"></div>
+          <code class="cmd-box" id="cmdBox">—</code>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        資料來源：騰訊財經免費行情（未復權原始日線；備援騰訊 web kline／東方財富）· 日線以最新快照的總股數／流通股數計算每日流通市值<br />
+        本工具只作研究參考，不構成任何投資建議。入通門檻、股數及計算規則請以官方公布為準。
+      </div>
+    </div>
+    <div class="toast" id="globalToast"></div>
+
+    <script src="core.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

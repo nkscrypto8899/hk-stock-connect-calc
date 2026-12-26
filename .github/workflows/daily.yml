@@ -1,0 +1,102 @@
+name: HK Stock Connect Calc Daily
+
+on:
+  schedule:
+    # 09:20 UTC = 17:20 HKT（UTC+8），週一至五收市後。
+    # GitHub 免費 cron 可能延遲數分鐘至數十分鐘；需要即時補跑時用 Actions → Run workflow。
+    - cron: '20 9 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '演練：完整刷新＋匯出預覽，但不發 Telegram、不 commit'
+        required: false
+        default: false
+        type: boolean
+      force_notify:
+        description: '強制重發 Telegram（即使同一結果已通知過）'
+        required: false
+        default: false
+        type: boolean
+      skip_refresh:
+        description: '不抓網，只用現有快取重新計算及匯出'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hk-stock-connect-calc-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+      TZ: Asia/Hong_Kong
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -X utf8 -m unittest discover -s backend/tests -v
+
+      - name: Resolve dashboard URL
+        run: |
+          URL="${{ vars.RT_SITE_URL }}"
+          if [ -z "$URL" ]; then
+            URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          fi
+          echo "RT_SITE_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Run daily job (refresh + calculate + export docs + optional Telegram)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RT_DISABLE_NOTIFY: ${{ inputs.dry_run && '1' || '' }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ inputs.force_notify }}" = "true" ]; then ARGS="$ARGS --force-send"; fi
+          if [ "${{ inputs.skip_refresh }}" = "true" ]; then ARGS="$ARGS --skip-refresh"; fi
+          echo "python backend/daily_job.py $ARGS"
+          python -X utf8 backend/daily_job.py $ARGS
+
+      - name: Commit results
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true) }}
+        run: |
+          if [ ! -d docs ]; then
+            echo "docs/ 未產生，略過 commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs data/cache data/snapshots.json data/watchlist.csv data/config.csv
+          if [ -f data/state.json ]; then git add data/state.json; fi
+          if git diff --cached --quiet; then
+            echo "沒有變更需要 commit"
+          else
+            git commit -m "chore(daily): 入通價更新 $(TZ=Asia/Hong_Kong date +%F)"
+            for attempt in 1 2 3; do
+              if git push; then
+                break
+              fi
+              git pull --rebase origin "${GITHUB_REF_NAME}" || exit 1
+            done
+          fi

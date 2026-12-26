@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.tmp
+.env
+.pytest_cache/
+
+# 匯出／暫存
+output/
+*.log
+*.bak
+
+# 注意：以下檔案需要 commit，唔好加入 ignore
+#   docs/                  GitHub Pages 靜態網站（由 daily_job 自動更新）
+#   data/cache/            日線快取（小型 CSV，Actions 及 Pages 匯出需要）
+#   data/config.csv        起始日／目標日／目標市值／假日表
+#   data/watchlist.csv     觀察名單
+#   data/snapshots.json    最新行情快照（名稱、股數、每手）
+#   data/state.json        每日 job 狀態（通知去重）
+
+# 系統
+Thumbs.db
+desktop.ini
+.DS_Store

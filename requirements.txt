@@ -1,0 +1,6 @@
+# 入通價（hk-stock-connect-calc）依賴
+# 完全免費數據源：騰訊行情／日線（curl_cffi + pandas）；不含 futu-api、無需 OpenD
+fastapi>=0.110
+uvicorn>=0.27
+pandas>=2.0
+curl_cffi>=0.7

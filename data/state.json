@@ -1,0 +1,30 @@
+{
+ "last_run_at": "2026-12-26T15:06:31+08:00",
+ "last_run_hkt": "2026-12-26 15:06 HKT",
+ "last_run_date": "2026-12-26",
+ "last_completed_trade_date": "2026-12-24",
+ "last_summary": {
+  "total": 8,
+  "reached": 3,
+  "near": 0,
+  "far": 5,
+  "error": 0,
+  "stale": 0,
+  "latestLastDate": "2026-12-24"
+ },
+ "last_refresh": {
+  "at": "2026-12-26T15:06:28+08:00",
+  "total": 8,
+  "success": 8,
+  "failed": 0,
+  "history_start": "2024-12-26",
+  "errors": []
+ },
+ "last_export": {
+  "at": "2026-12-26T15:06:30+08:00",
+  "stocks": 8,
+  "rows": 2062,
+  "docs_dir": "docs"
+ },
+ "notify": {}
+}
