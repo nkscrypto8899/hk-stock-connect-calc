@@ -470,6 +470,10 @@ class TestExportStatic(unittest.TestCase):
         self.assertEqual(info["rows"], 3)
 
         self.assertTrue((docs / ".nojekyll").exists())
+        admin_html = (docs / "admin.html").read_text(encoding="utf-8")
+        self.assertIn("rtAdminToken", admin_html)
+        self.assertIn("data/watchlist.csv", admin_html)
+        self.assertIn("actions/workflows/", admin_html)
         html = (docs / "index.html").read_text(encoding="utf-8")
         self.assertIn("window.__RT_STATIC__ = true", html)
         self.assertIn('src="data/site.js"', html)

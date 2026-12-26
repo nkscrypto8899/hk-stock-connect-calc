@@ -926,11 +926,13 @@ td.action-cell {
           <button class="btn" id="exportOverviewBtn">⬇ 匯出總覽 CSV</button>
           <span class="add-status" id="addStatus"></span>
           <span style="flex: 1"></span>
+          <a class="btn" id="adminLinkLocal" href="admin.html" target="_blank" rel="noopener" title="以 GitHub Token 加減 repo 的 data/watchlist.csv 並觸發 Actions">⚙️ 管理股票 Admin</a>
           <span class="server-badge" id="serverBadge">檢查伺服器中…</span>
         </div>
         <div class="add-stock-bar static-note" id="staticTools" style="display: none">
-          <span>📖 GitHub Pages 唯讀模式：數據由 GitHub Actions 於每個交易日收市後自動抓取及更新；新增／刪除股票請修改 repo 的 <code>data/watchlist.csv</code>。</span>
+          <span>📖 GitHub Pages 唯讀模式：數據由 GitHub Actions 於每個交易日收市後自動抓取及更新；加減股票可用「⚙️ 管理股票 Admin」（需 GitHub Token），或修改 repo 的 <code>data/watchlist.csv</code>。</span>
           <span style="flex: 1"></span>
+          <a class="btn btn-primary" id="adminLinkStatic" href="admin.html" target="_blank" rel="noopener">⚙️ 管理股票 Admin</a>
           <button class="btn" id="exportOverviewBtnStatic">⬇ 匯出總覽 CSV</button>
         </div>
       </div>

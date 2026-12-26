@@ -1,6 +1,6 @@
 # 入通價 · hk-stock-connect-calc
 
-以**免費股票數據**計算港股「入通價」的改良版工具：給定目標日期、目標日均流通市值（億）及計算起始日，計出每隻股票要達到目標所需的**未來日均流通市值**、**所需股價**及**溢價**，並提供總覽表、個股明細、K 線圖、計算驗證、Telegram 每日通知及 GitHub Pages 唯讀 Dashboard。
+以**免費股票數據**計算港股「入通價」的改良版工具：給定目標日期、目標日均流通市值（億）及計算起始日，計出每隻股票要達到目標所需的**未來日均流通市值**、**所需股價**及**溢價**，並提供總覽表、個股明細、K 線圖、計算驗證、Telegram 每日通知及 GitHub Pages 唯讀 Dashboard。另附 **⚙️ Admin 股票管理頁**（<https://nkscrypto8899.github.io/hk-stock-connect-calc/admin.html>），用 GitHub Token 即可在瀏覽器直接加減 watchlist 股票，儲存後自動觸發 GitHub Actions 下載日線並更新 Dashboard。
 
 > 本專案為全新改寫版本，**完全移除 Futu API／OpenD**，`requirements.txt` 不含 `futu-api`，程式碼內亦無任何 `futu` import。
 > 原版 app（上位資料夾）完全未改動。
@@ -21,6 +21,7 @@
 | 假日表 | 前端硬編碼 2026 年 | `data/config.csv` 的 2026–2031 完整假日表（前後端共用） |
 | 運行方式 | 本機 Flask | 本機 FastAPI（`:8765`）＋ GitHub Actions 每日自動更新＋GitHub Pages 唯讀版 |
 | 通知 | 無 | 可選 Telegram（環境變數／GitHub Secrets），以結果指紋去重 |
+| 加減股票（GitHub 版） | 只可改本機 CSV | **⚙️ Admin 管理頁**（瀏覽器 + GitHub Token）直接改 repo 的 `data/watchlist.csv` 並觸發 Actions；或本機 Dashboard 加減 |
 | 測試 | 無 | `backend/tests/test_core.py`（36 個 unittest，不需網絡） |
 
 ### 結果為何與原版略有不同？
@@ -119,6 +120,7 @@ hk-stock-connect-calc/
 │     └─ fixtures/HK_01851_20261222_365.csv  舊 Futu 基準 fixture
 ├─ frontend/
 │  ├─ index.html         版面（含 <!--RT_STATIC_INJECT--> marker）
+│  ├─ admin.html         ⚙️ Admin 股票管理頁（單檔 HTML，以 GitHub Token 加減 data/watchlist.csv）
 │  ├─ style.css          樣式（深／淺色、手機 responsive）
 │  ├─ core.js            計算、CSV、總覽／摘要／明細／小圖
 │  ├─ charts.js          陰陽燭＋成交量＋所需股價線＋起始日線
@@ -171,6 +173,7 @@ python -X utf8 backend\app.py --no-browser --no-scheduler   # 不自動開瀏覽
 - **K 線圖**：未復權陰陽燭＋成交量、所需股價虛線、起始日垂直線、hover 提示。
 - **本機工具**：新增股票（可逗號批量，例 `700, 1810, HK.02546`）、刷新全部、刷新此股、刪除、下載單股 18 欄 CSV、匯出總覽 CSV、儲存為預設（寫入 `data/config.csv`）、匯入／拖放 CSV。
 - **靜態唯讀模式**：隱藏新增／刷新／刪除／儲存預設，顯示 GitHub Actions 自動更新提示；仍可改起始日／目標日／目標市值即時重算、匯出總覽 CSV、匯入本機 CSV。
+- **⚙️ 管理股票 Admin**：Dashboard 的免費數據工具列有按鈕開啟 `admin.html`（本機 `http://127.0.0.1:8765/admin.html`／Pages `…/hk-stock-connect-calc/admin.html`）；亦可在 Dashboard 直接輸入網址進入。詳見下方「Admin 股票管理頁」。
 
 ### 環境變數
 
@@ -220,8 +223,25 @@ python -X utf8 backend\export_static.py
 
 ### 新增／刪除股票
 
-- 本機模式：在 Dashboard 直接「新增並下載」／列表「刪除」（同時改 `data/watchlist.csv`、快取及 `snapshots.json`）。
-- 靜態版／GitHub：修改 repo 的 `data/watchlist.csv`（每行 `HK.xxxxx`），或本機用 CLI `--add` 後 commit push。GitHub Actions 下次運行會抓取新股票並更新 `docs/`。
+- **本機模式**：在 Dashboard 直接「新增並下載」／列表「刪除」（同時改 `data/watchlist.csv`、快取及 `snapshots.json`）。
+- **GitHub Pages 版（免安裝）**：打開 **⚙️ Admin 管理頁** <https://nkscrypto8899.github.io/hk-stock-connect-calc/admin.html>（或 Dashboard 的「⚙️ 管理股票 Admin」按鈕），輸入 GitHub Token 後直接加減 `data/watchlist.csv`，儲存時自動 commit 並觸發 `daily.yml` 下載日線、更新 Dashboard（約 1–2 分鐘）。
+- 亦可直接修改 repo 的 `data/watchlist.csv`（每行 `HK.xxxxx`）或本機用 CLI `--add` 後 commit push，GitHub Actions 下次運行會抓取新股票並更新 `docs/`。
+
+### ⚙️ Admin 股票管理頁（`admin.html`）
+
+- **位置**：GitHub Pages <https://nkscrypto8899.github.io/hk-stock-connect-calc/admin.html>；本機 `http://127.0.0.1:8765/admin.html`；原始檔 `frontend/admin.html`（單一檔案，無後端，亦已複製到 `docs/admin.html`）。
+- **功能**：
+  - 以 GitHub API 讀取 `data/watchlist.csv`，列表顯示代碼、名稱、最後交易日、溢價、狀態（取自 `docs/data/meta.json` 或本機 `/api/data`）。
+  - 輸入代碼（可用逗號／分號／空格批量，例 `700, hk.01810; 02546`），自動正規化為 `HK.xxxxx`、略過重複及無效代碼；新增項目標示「待儲存」。
+  - 「移除」先標記待儲存，可逐項「↺ 復原」或按「取消」移除新加入項目；儲存前上方顯示新增／移除摘要。
+  - 確認後以單一 commit（`chore(watchlist): add …; remove …`）更新 `data/watchlist.csv`（含 SHA 檢查，遇 409 自動重試一次）。
+  - 可勾選「儲存後立即觸發 GitHub Actions」（呼叫 `workflows/daily.yml/dispatches`），Actions 會下載新股日線、重新計算並更新 Pages；亦可按「⟳ 重新載入」查看最新預覽。
+  - Token 可選只記住於此瀏覽器 `localStorage` 或只存 `sessionStorage`；「清除 token」一鍵刪除。頁面已設 `noindex`。
+- **需要的 GitHub Token**（建議 Fine-grained，只授權此 repo）：
+  - **Fine-grained token**：Repository access 只選 `nkscrypto8899/hk-stock-connect-calc`；Permissions：`Contents` = Read and write（讀寫 `data/watchlist.csv`）、`Actions` = Read and write（觸發 workflow）；其他 No access。
+  - **Classic token**：`repo` + `workflow` scope。
+- **安全**：token 只存在你的瀏覽器並直接送往 `api.github.com`，不經任何後端、不會寫入 repo 或 `docs/`；Admin 頁本身是公開靜態 HTML，但沒有 token 不能修改任何資料，所有改動都有 GitHub commit 記錄。
+- **運作流程**：`admin.html` → GitHub API PUT `data/watchlist.csv` →（可選）POST workflow dispatch → GitHub Actions 執行 `daily_job.py`（下載新股、計算、匯出 `docs/`）→ commit & push → Pages 自動更新。
 
 ---
 
@@ -230,6 +250,7 @@ python -X utf8 backend\export_static.py
 | Method | Path | 說明 |
 |---|---|---|
 | GET | `/`、`/index.html`、`/style.css`、`/core.js`、`/charts.js`、`/app.js` | 前端頁面及資源（no-cache） |
+| GET | `/admin`、`/admin.html` | ⚙️ Admin 股票管理頁（`frontend/admin.html`，no-cache） |
 | GET | `/api/health` | 健康檢查、快取統計、最後完成交易日、自動刷新設定 |
 | GET | `/api/data` | 完整 Dashboard 資料（config、summary、stocks 含 rows） |
 | GET | `/api/stocks` | 觀察名單、快照、快取統計 |
@@ -258,6 +279,7 @@ Workflow：`.github/workflows/daily.yml`（`HK Stock Connect Calc Daily`）
 靜態匯出內容：
 
 - `docs/index.html`：`frontend/index.html` 內嵌 CSS／JS＋注入 `window.__RT_STATIC__ = true` 及 `<script src="data/site.js">`（單一 HTML，`file://` 亦可直接開啟）。
+- `docs/admin.html`：`frontend/admin.html` 原樣複製的 ⚙️ Admin 股票管理頁（以 GitHub Token 加減 watchlist 並觸發 Actions）。
 - `docs/data/site.js`：`window.__RT_STATIC_DATA__` 完整資料（設定、結果、各股 compact rows）。
 - `docs/data/meta.json`：不含 rows 的公開摘要（最後交易日、summary、results、`stock_files` 清單）。
 - `docs/data/kline/HK_xxxxx.json`：每隻股票日線（compact rows 每行 10 欄：`date, open, close, high, low, volume, amount, change_rate, issued_shares, outstanding_shares`）。

@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content="入通價 Admin：以 GitHub Token 在瀏覽器加減 data/watchlist.csv 股票，儲存後觸發 GitHub Actions 自動下載日線及更新 GitHub Pages Dashboard。" />
+    <title>⚙️ 入通價 · 股票管理 Admin</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #121c2e;
+        --panel2: #0f1728;
+        --border: #24324a;
+        --text: #e6edf7;
+        --muted: #93a4bd;
+        --accent: #38bdf8;
+        --accent2: #0ea5e9;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --err: #f87171;
+        --up: #34d399;
+        --down: #fb7185;
+        --info: #60a5fa;
+        --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      [hidden] { display: none !important; }
+      body {
+        font-family: "Microsoft JhengHei", "微軟正黑體", -apple-system, "Segoe UI", sans-serif;
+        background: radial-gradient(1200px 600px at 15% -10%, #17284a 0%, var(--bg) 55%) no-repeat, var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 22px;
+        line-height: 1.55;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code {
+        font-family: Consolas, "Courier New", monospace;
+        background: rgba(148, 163, 184, 0.14);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.92em;
+        word-break: break-all;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .logo {
+        width: 46px; height: 46px; border-radius: 12px; flex: 0 0 auto;
+        display: grid; place-items: center; font-size: 24px;
+        background: linear-gradient(145deg, #1e3a5f, #0f223d);
+        border: 1px solid var(--border);
+      }
+      h1 { font-size: 21px; line-height: 1.3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .badge {
+        font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+        color: #06263a; background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+        padding: 2px 8px; border-radius: 999px;
+      }
+      .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+      .card {
+        background: linear-gradient(180deg, rgba(23, 35, 57, 0.96), rgba(16, 25, 42, 0.96));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+      .card-title {
+        padding: 12px 18px;
+        font-weight: 700;
+        font-size: 14.5px;
+        background: rgba(56, 189, 248, 0.08);
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .count { font-weight: 500; font-size: 12px; color: var(--muted); }
+      .card-body { padding: 16px 18px 18px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 110px; gap: 12px; }
+      label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+      input[type="text"], input[type="password"], input[type="number"] {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #0a1322;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13.5px;
+        outline: none;
+        transition: border 0.15s, box-shadow 0.15s;
+      }
+      input[type="text"]:focus, input[type="password"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+      }
+      input::placeholder { color: #5f7089; }
+      .field + .field, .grid2 + .field { margin-top: 12px; }
+      .row, .addrow, .save-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .row { margin-top: 12px; }
+      .spacer { flex: 1 1 auto; }
+      .check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+      .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+        font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        background: #1d2c46; color: var(--text); white-space: nowrap;
+        transition: filter 0.15s, background 0.15s, opacity 0.15s;
+      }
+      .btn:hover { filter: brightness(1.15); text-decoration: none; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+      .btn.primary { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #052033; border-color: rgba(255, 255, 255, 0.12); }
+      .btn.danger { background: rgba(248, 113, 113, 0.12); color: var(--err); border-color: rgba(248, 113, 113, 0.35); }
+      .btn.small { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+      .btn.ghost { background: transparent; border-color: var(--border); color: var(--text); }
+      .msg { font-size: 12.5px; margin-top: 10px; color: var(--muted); word-break: break-word; }
+      .msg.ok { color: var(--ok); }
+      .msg.err { color: var(--err); }
+      .msg.warn { color: var(--warn); }
+      details.help { margin-top: 12px; border: 1px dashed var(--border); border-radius: 9px; padding: 9px 12px; background: rgba(15, 23, 40, 0.55); }
+      details.help summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: #cfe4fb; }
+      details.help ol { margin: 9px 0 6px 20px; font-size: 12.5px; color: var(--muted); }
+      details.help li { margin-bottom: 5px; }
+      details.help .muted { font-size: 12px; color: var(--muted); margin-top: 4px; }
+      .addrow { margin-bottom: 4px; }
+      .addrow input { flex: 1 1 320px; }
+      .pending-bar {
+        margin-top: 10px; padding: 9px 12px; border-radius: 9px;
+        background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.32);
+        font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      }
+      .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+      .chip.add { background: rgba(52, 211, 153, 0.14); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.35); }
+      .chip.del { background: rgba(248, 113, 113, 0.13); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35); text-decoration: line-through; }
+      .table-wrap { margin-top: 12px; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      thead th {
+        background: #0c1628; color: #9fb6d4; text-align: left;
+        padding: 9px 12px; font-size: 11.5px; letter-spacing: 0.03em; white-space: nowrap;
+        border-bottom: 1px solid var(--border);
+      }
+      tbody td { padding: 9px 12px; border-bottom: 1px solid rgba(36, 50, 74, 0.65); white-space: nowrap; vertical-align: middle; }
+      tbody tr:last-child td { border-bottom: none; }
+      tbody tr:hover td { background: rgba(56, 189, 248, 0.045); }
+      td.num { font-variant-numeric: tabular-nums; text-align: right; }
+      td.right { text-align: right; }
+      td.name { white-space: normal; min-width: 140px; }
+      td.actions { text-align: right; }
+      .code { font-family: Consolas, "Courier New", monospace; font-weight: 700; letter-spacing: 0.01em; }
+      .pending-new { color: var(--warn); font-size: 11px; margin-left: 5px; font-weight: 700; }
+      .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); }
+      .pill.up { color: var(--up); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+      .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.08); }
+      .pill.down { color: var(--down); border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.08); }
+      .pill.info { color: var(--info); border-color: rgba(96, 165, 250, 0.45); background: rgba(96, 165, 250, 0.08); }
+      .pill.muted { color: var(--muted); }
+      .up { color: var(--up); }
+      .down { color: var(--down); }
+      .removed-title { margin-top: 13px; font-size: 12px; color: var(--muted); font-weight: 700; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+      .removed-item { display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px 3px 10px; border-radius: 999px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); font-size: 12px; color: var(--err); font-weight: 700; }
+      .removed-item button {
+        border: none; background: rgba(255, 255, 255, 0.08); color: var(--text); cursor: pointer;
+        font-family: inherit; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      }
+      .removed-item button:hover { background: rgba(255, 255, 255, 0.18); }
+      .save-bar {
+        margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+      }
+      .links { margin-top: 12px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      footer { text-align: center; font-size: 11.5px; color: #6c7f99; padding: 6px 0 20px; line-height: 1.8; }
+      .toast {
+        position: fixed; right: 18px; bottom: 18px; z-index: 99;
+        background: #0b1a2e; border: 1px solid var(--accent); color: var(--text);
+        padding: 9px 14px; border-radius: 8px; font-size: 12.5px; box-shadow: var(--shadow);
+        opacity: 0; pointer-events: none; transition: opacity 0.25s;
+      }
+      .toast.show { opacity: 1; }
+      .empty { text-align: center; color: var(--muted); padding: 18px 10px !important; }
+      @media (max-width: 680px) {
+        body { padding: 12px; }
+        .grid2 { grid-template-columns: 1fr; }
+        h1 { font-size: 18px; }
+        .card-body { padding: 13px 12px 15px; }
+        .card-title { padding: 11px 12px; }
+        thead th, tbody td { padding: 8px 9px; }
+        .save-bar .btn.primary { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <div class="logo">⚙️</div>
+          <div>
+            <h1>入通價 · 股票管理 <span class="badge">Admin</span></h1>
+            <p class="sub">在瀏覽器加減 <code>data/watchlist.csv</code> 股票，儲存後由 GitHub Actions 自動下載日線並更新 GitHub Pages Dashboard。</p>
+          </div>
+        </div>
+        <a class="btn ghost" href="./">← 返回 Dashboard</a>
+      </header>
+
+      <!-- GitHub connection -->
+      <section class="card">
+        <div class="card-title">🔐 GitHub 連線</div>
+        <div class="card-body">
+          <div class="grid2">
+            <label class="field"
+              >Repository
+              <input type="text" id="repoInput" placeholder="owner/repo，例：nkscrypto8899/hk-stock-connect-calc" spellcheck="false" autocomplete="off" />
+            </label>
+            <label class="field"
+              >Branch
+              <input type="text" id="branchInput" value="main" spellcheck="false" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field" style="margin-top: 12px"
+            >GitHub Token（Personal Access Token）
+            <input type="password" id="tokenInput" placeholder="github_pat_... 或 ghp_..." spellcheck="false" autocomplete="off" />
+          </label>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="rememberToken" checked /> 記住 token 在此瀏覽器（localStorage；不勾選只存 sessionStorage）</label>
+            <span class="spacer"></span>
+            <button class="btn primary" id="connectBtn" type="button">🔌 連線並載入</button>
+            <button class="btn ghost" id="clearTokenBtn" type="button">清除 token</button>
+          </div>
+          <div id="connStatus" class="msg"></div>
+          <details class="help">
+            <summary>如何建立 token？（建議 Fine-grained token，只授權此 repo）</summary>
+            <ol>
+              <li>GitHub 右上角頭像 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>。</li>
+              <li><b>Repository access</b>：Only select repositories → 只選 <code>nkscrypto8899/hk-stock-connect-calc</code>。</li>
+              <li><b>Repository permissions</b>：<code>Contents</code> = <b>Read and write</b>（讀寫 watchlist.csv）；<code>Actions</code> = <b>Read and write</b>（觸發 workflow）；其他保持 No access。</li>
+              <li>Generate 後複製 token（<code>github_pat_...</code>）貼到上面，按「連線並載入」。</li>
+              <li>如用 classic token：需要 <code>repo</code> 及 <code>workflow</code> scope。</li>
+            </ol>
+            <p class="muted">
+              ⚠️ 此頁沒有後端：token 只會存在你的瀏覽器，並直接送到 <code>api.github.com</code>，不會寫入 repo 或傳去其他地方。請勿在共用電腦勾選「記住 token」；用完可按「清除 token」。此頁已設 noindex，但 Pages 本身是公開的，沒有 token 無法修改任何資料。
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Watchlist admin -->
+      <section class="card" id="adminCard" hidden>
+        <div class="card-title">📋 觀察名單 watchlist <span class="count" id="wlCount"></span></div>
+        <div class="card-body">
+          <div class="addrow">
+            <input type="text" id="addInput" placeholder="輸入股票代碼，例：700, 1810, HK.02546（可用逗號／空格批量）" autocomplete="off" spellcheck="false" />
+            <button class="btn primary" id="addBtn" type="button">➕ 加入清單</button>
+            <button class="btn ghost" id="reloadBtn" type="button">⟳ 重新載入</button>
+          </div>
+          <div id="addMsg" class="msg"></div>
+          <div id="pendingBar" class="pending-bar" hidden></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>代碼</th>
+                  <th>名稱</th>
+                  <th>最後交易日</th>
+                  <th style="text-align: right">溢價</th>
+                  <th>狀態</th>
+                  <th style="text-align: right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="wlBody"></tbody>
+            </table>
+          </div>
+          <div id="removedWrap" hidden>
+            <div class="removed-title">已標記移除（尚未儲存）</div>
+            <div id="removedList" class="chips"></div>
+          </div>
+          <div class="save-bar">
+            <label class="check"><input type="checkbox" id="triggerActions" checked /> 儲存後立即觸發 GitHub Actions（下載新股日線＋更新 Dashboard）</label>
+            <span class="spacer"></span>
+            <button class="btn primary" id="saveBtn" type="button" disabled>💾 儲存 watchlist 並更新</button>
+          </div>
+          <div id="saveMsg" class="msg"></div>
+          <div class="links">
+            <a id="actionsLink" href="#" target="_blank" rel="noopener">在 GitHub 查看 Actions</a>
+            <span>·</span>
+            <a id="fileLink" href="#" target="_blank" rel="noopener">在 GitHub 查看 data/watchlist.csv</a>
+            <span>·</span>
+            <a href="./" target="_blank" rel="noopener">開啟 Dashboard</a>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        入通價 hk-stock-connect-calc · 管理頁只修改 <code>data/watchlist.csv</code> 及觸發 <code>daily.yml</code>；所有更改都有 GitHub commit 記錄。<br />
+        本工具只作研究參考，不構成任何投資建議。
+      </footer>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        const API = "https://api.github.com";
+        const DEFAULT_REPO = "nkscrypto8899/hk-stock-connect-calc";
+        const WORKFLOW = "daily.yml";
+        const state = {
+          token: "",
+          repo: "",
+          branch: "main",
+          connected: false,
+          remoteCodes: [],
+          sha: "",
+          pendingAdd: [],
+          pendingRemove: new Set(),
+          meta: null,
+          saving: false,
+        };
+        const $ = (id) => document.getElementById(id);
+        const STATUS = {
+          reached: { emoji: "🟢", text: "已達標", cls: "up" },
+          near: { emoji: "🟡", text: "接近", cls: "warn" },
+          far: { emoji: "🔴", text: "未達標", cls: "down" },
+          error: { emoji: "⚠️", text: "數據異常", cls: "muted" },
+        };
+
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+        function showMsg(el, text, kind) {
+          if (!el) return;
+          el.innerHTML = esc(text || "");
+          el.className = "msg" + (kind ? " " + kind : "");
+        }
+        function showHtml(el, html, kind) {
+          if (!el) return;
+          el.innerHTML = html || "";
+          el.className = "msg" + (kind ? " " + kind : "");
+        }
+        function toast(msg) {
+          const el = $("toast");
+          el.textContent = msg || "";
+          el.classList.add("show");
+          clearTimeout(toast._t);
+          toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+        }
+        function b64encodeUtf8(s) {
+          const bytes = new TextEncoder().encode(String(s));
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        }
+        function b64decodeUtf8(b64) {
+          const bin = atob(String(b64 || "").replace(/\s+/g, ""));
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder().decode(bytes);
+        }
+        function normCode(raw) {
+          let s = String(raw == null ? "" : raw).trim().toUpperCase();
+          if (s.startsWith("HK.") || s.startsWith("HK:") || s.startsWith("HK_") || s.startsWith("HK-")) s = s.slice(3);
+          if (s.endsWith(".HK")) s = s.slice(0, -3);
+          if (!/^\d{1,5}$/.test(s)) return null;
+          return "HK." + s.padStart(5, "0");
+        }
+        function displayCode(code) {
+          return String(code || "").replace(/^HK\./, "");
+        }
+        function defaultRepo() {
+          const host = location.hostname || "";
+          const segs = location.pathname.split("/").filter(Boolean);
+          if (host.endsWith(".github.io") && segs.length >= 1) {
+            return host.slice(0, -".github.io".length) + "/" + segs[0];
+          }
+          return DEFAULT_REPO;
+        }
+        function storageGet(key) {
+          try {
+            return localStorage.getItem(key) || sessionStorage.getItem(key) || "";
+          } catch (e) {
+            return "";
+          }
+        }
+        function actionsUrl() {
+          return `https://github.com/${state.repo}/actions/workflows/${WORKFLOW}`;
+        }
+        function fileUrl() {
+          return `https://github.com/${state.repo}/blob/${encodeURIComponent(state.branch)}/data/watchlist.csv`;
+        }
+
+        // ---------------- GitHub API ----------------
+        function ghError(status, body) {
+          const apiMsg = body && typeof body === "object" && body.message ? body.message : "";
+          const extra = apiMsg ? "｜" + apiMsg : "";
+          if (status === 401) return "Token 無效或已過期（401）" + extra;
+          if (status === 403)
+            return "權限不足或已被限流（403）：token 需要 Contents: Read and write；觸發 Actions 另需 Actions: Read and write" + extra;
+          if (status === 404) return "找不到 repo／data/watchlist.csv，或 token 沒有權限（404）" + extra;
+          if (status === 409) return "watchlist.csv 剛剛被其他人更新（409 conflict）" + extra;
+          if (status === 422) return "GitHub 拒絕請求（422）" + extra;
+          return (apiMsg || "GitHub API 錯誤") + "（" + status + "）";
+        }
+        async function gh(path, options) {
+          options = options || {};
+          const headers = {
+            Accept: "application/vnd.github+json",
+            Authorization: "Bearer " + state.token,
+            "X-GitHub-Api-Version": "2022-11-28",
+          };
+          if (options.body) headers["Content-Type"] = "application/json";
+          let resp;
+          try {
+            resp = await fetch(API + path, {
+              method: options.method || "GET",
+              headers,
+              body: options.body ? JSON.stringify(options.body) : undefined,
+              cache: "no-store",
+            });
+          } catch (e) {
+            throw new Error("無法連線 api.github.com（請檢查網絡）");
+          }
+          const text = await resp.text();
+          let body = null;
+          if (text) {
+            try {
+              body = JSON.parse(text);
+            } catch (e) {
+              body = text;
+            }
+          }
+          if (!resp.ok) {
+            const err = new Error(ghError(resp.status, body));
+            err.status = resp.status;
+            throw err;
+          }
+          return body;
+        }
+        async function fetchRemoteWatchlist() {
+          const data = await gh(`/repos/${state.repo}/contents/data/watchlist.csv?ref=${encodeURIComponent(state.branch)}`);
+          if (!data || typeof data !== "object" || typeof data.content !== "string") {
+            throw new Error("GitHub 回傳格式異常（watchlist.csv）");
+          }
+          const text = b64decodeUtf8(data.content);
+          const codes = [];
+          for (const line of text.split(/\r?\n/)) {
+            const t = line.trim();
+            if (!t) continue;
+            const first = t.split(",")[0].trim();
+            if (!first || first.toLowerCase() === "code") continue;
+            const c = normCode(first);
+            if (c && !codes.includes(c)) codes.push(c);
+          }
+          return { codes, sha: data.sha || "" };
+        }
+        async function fetchStaticMeta() {
+          try {
+            const r = await fetch("data/meta.json?t=" + Date.now(), { cache: "no-store" });
+            if (r.ok) return await r.json();
+          } catch (e) {}
+          return null;
+        }
+        async function fetchApiData() {
+          try {
+            const r2 = await fetch("/api/data?t=" + Date.now(), { cache: "no-store" });
+            if (r2.ok) {
+              const d = await r2.json();
+              if (d && d.ok) {
+                return {
+                  generated_at_hkt: d.generated_at_hkt || "",
+                  expected_last_date: d.expected_last_date || "",
+                  results: d.results || [],
+                  stock_files: (d.stocks || []).map((s) => ({ code: s.code, name: s.name })),
+                };
+              }
+            }
+          } catch (e) {}
+          return null;
+        }
+        async function loadMeta() {
+          // 靜態版（GitHub Pages／file://）：同源 docs/data/meta.json；本機 FastAPI：/api/data
+          const host = location.hostname || "";
+          const isStatic = location.protocol === "file:" || host.endsWith(".github.io");
+          if (isStatic) {
+            return (await fetchStaticMeta()) || (await fetchApiData());
+          }
+          return (await fetchApiData()) || (await fetchStaticMeta());
+        }
+
+        // ---------------- State helpers ----------------
+        function effectiveCodes() {
+          const out = state.remoteCodes.filter((c) => !state.pendingRemove.has(c));
+          for (const c of state.pendingAdd) if (!out.includes(c)) out.push(c);
+          return out;
+        }
+        function pendingChanges() {
+          const added = state.pendingAdd.filter((c) => !state.remoteCodes.includes(c));
+          const removed = state.remoteCodes.filter((c) => state.pendingRemove.has(c));
+          return { added, removed };
+        }
+        function isPendingNew(code) {
+          return !state.remoteCodes.includes(code) && state.pendingAdd.includes(code);
+        }
+
+        // ---------------- Render ----------------
+        function render() {
+          const card = $("adminCard");
+          if (!state.connected) {
+            card.hidden = true;
+            return;
+          }
+          card.hidden = false;
+          $("actionsLink").href = actionsUrl();
+          $("fileLink").href = fileUrl();
+
+          const meta = state.meta || {};
+          const resultByCode = {};
+          (meta.results || []).forEach((r) => {
+            if (r && r.code) resultByCode[String(r.code).toUpperCase()] = r;
+          });
+          const fileByCode = {};
+          (meta.stock_files || []).forEach((f) => {
+            if (f && f.code) fileByCode[String(f.code).toUpperCase()] = f;
+          });
+
+          const codes = effectiveCodes();
+          const { added, removed } = pendingChanges();
+          $("wlCount").textContent = `共 ${codes.length} 隻 · ${state.repo}@${state.branch}${meta.generated_at_hkt ? " · 預覽資料 " + meta.generated_at_hkt : ""}`;
+
+          // pending bar
+          const bar = $("pendingBar");
+          const hasPending = state.pendingAdd.length > 0 || state.pendingRemove.size > 0;
+          bar.hidden = !hasPending;
+          if (hasPending) {
+            const parts = [`<b>尚未儲存</b>：新增 ${added.length} 隻、移除 ${removed.length} 隻`];
+            added.forEach((c) => parts.push(`<span class="chip add">+ ${esc(displayCode(c))}</span>`));
+            removed.forEach((c) => parts.push(`<span class="chip del">− ${esc(displayCode(c))}</span>`));
+            bar.innerHTML = parts.join(" ");
+          }
+
+          // table rows
+          const tbody = $("wlBody");
+          if (!codes.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">watchlist 目前沒有股票，請在上方輸入代碼加入。</td></tr>';
+          } else {
+            tbody.innerHTML = codes
+              .map((code) => {
+                const r = resultByCode[code];
+                const f = fileByCode[code];
+                const pendingNew = isPendingNew(code);
+                const name = r && r.name ? r.name : f && f.name ? f.name : "";
+                let premiumCell = '<span style="color: var(--muted)">—</span>';
+                let statusCell = '<span class="pill muted">未快取</span>';
+                let nameCell = name ? esc(name) : '<span style="color: var(--muted)">—</span>';
+
+                if (pendingNew && !r) {
+                  nameCell = '<span style="color: var(--warn)">新加入（儲存後由 Actions 下載）</span>';
+                  statusCell = '<span class="pill info">待儲存</span>';
+                } else if (r && !r.dataError && typeof r.premiumPct === "number") {
+                  const st = STATUS[r.status] || STATUS.error;
+                  const prem = r.premiumPct;
+                  const cls = prem <= 0 ? "up" : "down";
+                  premiumCell = `<span class="${cls}">${prem >= 0 ? "+" : ""}${prem.toFixed(1)}%</span>`;
+                  statusCell = `<span class="pill ${st.cls}">${st.emoji} ${esc(r.statusLabel ? r.statusLabel.replace(/^[^\u4e00-\u9fffA-Za-z]+/, "") : st.text)}</span>`;
+                } else if (r && r.dataError) {
+                  statusCell = `<span class="pill muted">⚠️ ${esc(r.dataError)}</span>`;
+                } else if (!pendingNew) {
+                  statusCell = '<span class="pill info">⏳ 等待 Actions 下載</span>';
+                }
+
+                const actionBtn = pendingNew
+                  ? `<button class="btn danger small" type="button" data-remove="${esc(code)}">取消</button>`
+                  : `<button class="btn danger small" type="button" data-remove="${esc(code)}">移除</button>`;
+                return (
+                  `<tr>` +
+                  `<td><span class="code">${esc(displayCode(code))}</span>${pendingNew ? '<span class="pending-new">待儲存</span>' : ""}</td>` +
+                  `<td class="name">${nameCell}</td>` +
+                  `<td>${esc((r && r.lastDate) || "—")}</td>` +
+                  `<td class="num">${premiumCell}</td>` +
+                  `<td>${statusCell}</td>` +
+                  `<td class="actions">${actionBtn}</td>` +
+                  `</tr>`
+                );
+              })
+              .join("");
+          }
+
+          // removed list
+          const rw = $("removedWrap");
+          rw.hidden = removed.length === 0;
+          $("removedList").innerHTML = removed
+            .map(
+              (c) =>
+                `<span class="removed-item"><span class="code">${esc(displayCode(c))}</span><button type="button" data-restore="${esc(c)}">↺ 復原</button></span>`,
+            )
+            .join("");
+
+          const saveBtn = $("saveBtn");
+          saveBtn.disabled = state.saving || (added.length === 0 && removed.length === 0);
+          saveBtn.textContent = state.saving ? "儲存中…" : "💾 儲存 watchlist 並更新";
+        }
+
+        // ---------------- Actions ----------------
+        async function connect() {
+          const token = $("tokenInput").value.trim();
+          const repo = $("repoInput").value.trim();
+          const branch = $("branchInput").value.trim() || "main";
+          const st = $("connStatus");
+          if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+            showMsg(st, "Repository 格式應為 owner/repo，例：nkscrypto8899/hk-stock-connect-calc", "err");
+            return;
+          }
+          if (!token) {
+            showMsg(st, "請先輸入 GitHub Personal Access Token", "err");
+            $("tokenInput").focus();
+            return;
+          }
+          state.token = token;
+          state.repo = repo;
+          state.branch = branch;
+          $("connectBtn").disabled = true;
+          showMsg(st, "連線中…（讀取 data/watchlist.csv）", "");
+          try {
+            const remote = await fetchRemoteWatchlist();
+            state.remoteCodes = remote.codes;
+            state.sha = remote.sha;
+            state.pendingAdd = [];
+            state.pendingRemove = new Set();
+            state.connected = true;
+            try {
+              if ($("rememberToken").checked) {
+                localStorage.setItem("rtAdminToken", token);
+                sessionStorage.removeItem("rtAdminToken");
+              } else {
+                sessionStorage.setItem("rtAdminToken", token);
+                localStorage.removeItem("rtAdminToken");
+              }
+              localStorage.setItem("rtAdminRepo", repo);
+              localStorage.setItem("rtAdminBranch", branch);
+            } catch (e) {}
+            state.meta = await loadMeta();
+            render();
+            showMsg(st, `✓ 已連線 ${repo}@${branch}（watchlist ${state.remoteCodes.length} 隻）`, "ok");
+            showMsg($("addMsg"), "");
+            showMsg($("saveMsg"), "");
+          } catch (e) {
+            state.connected = false;
+            state.token = "";
+            $("adminCard").hidden = true;
+            showMsg(st, "✗ 連線失敗：" + e.message, "err");
+          } finally {
+            $("connectBtn").disabled = false;
+          }
+        }
+
+        function clearToken() {
+          try {
+            localStorage.removeItem("rtAdminToken");
+            sessionStorage.removeItem("rtAdminToken");
+          } catch (e) {}
+          state.token = "";
+          state.connected = false;
+          state.remoteCodes = [];
+          state.sha = "";
+          state.pendingAdd = [];
+          state.pendingRemove = new Set();
+          state.meta = null;
+          $("tokenInput").value = "";
+          $("adminCard").hidden = true;
+          showMsg($("connStatus"), "已清除此瀏覽器儲存的 token。", "");
+        }
+
+        async function reload() {
+          if (!state.connected) return;
+          if ((state.pendingAdd.length || state.pendingRemove.size) && !confirm("重新載入會放棄尚未儲存的變更，確定？")) return;
+          const btn = $("reloadBtn");
+          btn.disabled = true;
+          showMsg($("addMsg"), "重新載入中…", "");
+          try {
+            const remote = await fetchRemoteWatchlist();
+            state.remoteCodes = remote.codes;
+            state.sha = remote.sha;
+            state.pendingAdd = [];
+            state.pendingRemove = new Set();
+            state.meta = await loadMeta();
+            render();
+            showMsg($("addMsg"), `✓ 已重新載入（watchlist ${remote.codes.length} 隻）`, "ok");
+            if (state.meta && state.meta.generated_at_hkt) {
+              showMsg($("saveMsg"), `預覽資料時間：${state.meta.generated_at_hkt}（最後完成交易日 ${state.meta.expected_last_date || "—"}）`, "");
+            }
+          } catch (e) {
+            showMsg($("addMsg"), "✗ 重新載入失敗：" + e.message, "err");
+          } finally {
+            btn.disabled = false;
+          }
+        }
+
+        function addFromInput() {
+          const raw = $("addInput").value.trim();
+          const msgEl = $("addMsg");
+          if (!raw) {
+            showMsg(msgEl, "請輸入股票代碼，例：700、1810、HK.02546", "err");
+            $("addInput").focus();
+            return;
+          }
+          const tokens = raw.split(/[\s,;，、]+/).filter(Boolean);
+          const invalid = [];
+          const added = [];
+          const skipped = [];
+          const restored = [];
+          const eff = effectiveCodes();
+          for (const t of tokens) {
+            const c = normCode(t);
+            if (!c) {
+              invalid.push(t);
+              continue;
+            }
+            if (state.pendingRemove.has(c)) {
+              state.pendingRemove.delete(c);
+              if (!restored.includes(c)) restored.push(c);
+              continue;
+            }
+            if (eff.includes(c) || added.includes(c)) {
+              if (!skipped.includes(c)) skipped.push(c);
+              continue;
+            }
+            state.pendingAdd.push(c);
+            added.push(c);
+          }
+          $("addInput").value = "";
+          const parts = [];
+          if (added.length) parts.push("已加入待儲存：" + added.map(displayCode).join("、"));
+          if (restored.length) parts.push("已取消移除：" + restored.map(displayCode).join("、"));
+          if (skipped.length) parts.push("已在清單：" + skipped.map(displayCode).join("、"));
+          if (invalid.length) parts.push("忽略無效代碼：" + invalid.join("、"));
+          const kind = added.length || restored.length ? (invalid.length ? "warn" : "ok") : invalid.length ? "err" : "";
+          showMsg(msgEl, parts.join("｜") || "沒有變更", kind);
+          render();
+        }
+
+        function removeCode(code) {
+          if (state.pendingAdd.includes(code)) {
+            state.pendingAdd = state.pendingAdd.filter((c) => c !== code);
+          } else {
+            state.pendingRemove.add(code);
+          }
+          render();
+        }
+
+        async function save() {
+          if (!state.connected || state.saving) return;
+          const { added, removed } = pendingChanges();
+          if (added.length === 0 && removed.length === 0) {
+            showMsg($("saveMsg"), "沒有實際變更（watchlist 已在最新狀態）。", "");
+            return;
+          }
+          const lines = ["確定要更新 data/watchlist.csv？"];
+          if (added.length) lines.push("新增：" + added.map(displayCode).join("、"));
+          if (removed.length) lines.push("移除：" + removed.map(displayCode).join("、"));
+          if ($("triggerActions").checked) lines.push("儲存後會觸發 GitHub Actions 下載日線並更新 Dashboard（約 1–2 分鐘）。");
+          if (!confirm(lines.join("\n"))) return;
+
+          state.saving = true;
+          render();
+          showMsg($("saveMsg"), "儲存中…（更新 data/watchlist.csv）", "");
+          let okHtml = "";
+          try {
+            let saved = false;
+            let commitUrl = "";
+            for (let attempt = 0; attempt < 2; attempt++) {
+              const remote = await fetchRemoteWatchlist();
+              const newCodes = remote.codes.filter((c) => !state.pendingRemove.has(c));
+              for (const c of state.pendingAdd) if (!newCodes.includes(c)) newCodes.push(c);
+              const same = newCodes.length === remote.codes.length && newCodes.every((c, i) => c === remote.codes[i]);
+              if (same) {
+                state.remoteCodes = remote.codes;
+                state.sha = remote.sha;
+                saved = true;
+                break;
+              }
+              const realAdd = newCodes.filter((c) => !remote.codes.includes(c));
+              const realDel = remote.codes.filter((c) => !newCodes.includes(c));
+              const msgParts = [];
+              if (realAdd.length) msgParts.push("add " + realAdd.map(displayCode).join(", "));
+              if (realDel.length) msgParts.push("remove " + realDel.map(displayCode).join(", "));
+              const commitMsg = "chore(watchlist): " + (msgParts.join("; ") || "update");
+              try {
+                const d = await gh(`/repos/${state.repo}/contents/data/watchlist.csv`, {
+                  method: "PUT",
+                  body: {
+                    message: commitMsg,
+                    content: b64encodeUtf8("code\n" + newCodes.join("\n") + "\n"),
+                    branch: state.branch,
+                    sha: remote.sha || undefined,
+                  },
+                });
+                state.remoteCodes = newCodes;
+                state.sha = (d && d.content && d.content.sha) || remote.sha;
+                commitUrl = (d && d.commit && d.commit.html_url) || "";
+                saved = true;
+                break;
+              } catch (e) {
+                if (e.status === 409 && attempt === 0) continue;
+                throw e;
+              }
+            }
+            if (!saved) throw new Error("儲存失敗，請重新載入後再試");
+
+            // success: clear pending
+            state.pendingAdd = [];
+            state.pendingRemove = new Set();
+            state.saving = false;
+            okHtml = `✓ 已儲存 data/watchlist.csv（共 ${state.remoteCodes.length} 隻）`;
+            if (commitUrl && commitUrl.startsWith("https://github.com/")) {
+              okHtml += ` · <a href="${esc(commitUrl)}" target="_blank" rel="noopener">查看 commit</a>`;
+            }
+
+            if ($("triggerActions").checked) {
+              try {
+                await gh(`/repos/${state.repo}/actions/workflows/${encodeURIComponent(WORKFLOW)}/dispatches`, {
+                  method: "POST",
+                  body: { ref: state.branch },
+                });
+                okHtml +=
+                  `<br>🚀 已觸發 GitHub Actions：新股日線下載及 Dashboard 更新約需 1–2 分鐘。` +
+                  `完成後按「⟳ 重新載入」預覽，或 <a href="./" target="_blank" rel="noopener">開啟 Dashboard</a> 查看。`;
+              } catch (e) {
+                okHtml +=
+                  `<br>⚠️ watchlist 已儲存，但未能觸發 GitHub Actions：${esc(e.message)}` +
+                  `<br>請到 <a href="${esc(actionsUrl())}" target="_blank" rel="noopener">GitHub Actions</a> 手動按 <b>Run workflow</b>。`;
+              }
+            }
+
+            state.meta = await loadMeta();
+            render();
+            showHtml($("saveMsg"), okHtml, "ok");
+            toast("已儲存 watchlist");
+          } catch (e) {
+            state.saving = false;
+            render();
+            showMsg($("saveMsg"), "✗ 儲存失敗：" + e.message, "err");
+          }
+        }
+
+        // ---------------- Init ----------------
+        $("connectBtn").addEventListener("click", connect);
+        $("clearTokenBtn").addEventListener("click", clearToken);
+        $("reloadBtn").addEventListener("click", reload);
+        $("addBtn").addEventListener("click", addFromInput);
+        $("addInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addFromInput();
+        });
+        $("saveBtn").addEventListener("click", save);
+        $("wlBody").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-remove]");
+          if (btn) removeCode(btn.dataset.remove);
+        });
+        $("removedList").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-restore]");
+          if (!btn) return;
+          state.pendingRemove.delete(btn.dataset.restore);
+          render();
+        });
+        $("tokenInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") connect();
+        });
+
+        $("repoInput").value = storageGet("rtAdminRepo") || defaultRepo();
+        $("branchInput").value = storageGet("rtAdminBranch") || "main";
+        let localToken = "";
+        let sessionToken = "";
+        try {
+          localToken = localStorage.getItem("rtAdminToken") || "";
+          sessionToken = sessionStorage.getItem("rtAdminToken") || "";
+        } catch (e) {}
+        $("rememberToken").checked = !(sessionToken && !localToken);
+        const savedToken = localToken || sessionToken;
+        if (savedToken) {
+          $("tokenInput").value = savedToken;
+          connect();
+        } else {
+          showMsg($("connStatus"), "請輸入 GitHub token 後按「連線並載入」。token 只會送到 api.github.com。", "");
+        }
+      })();
+    </script>
+  </body>
+</html>

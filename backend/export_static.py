@@ -3,6 +3,7 @@
 
 輸出（預設 docs/）：
   index.html                 frontend/index.html + 注入 window.__RT_STATIC__
+  admin.html                 frontend/admin.html（以 GitHub Token 加減 watchlist 的管理頁）
   data/site.js               window.__RT_STATIC_DATA__ = {設定、結果、各股日線 rows}（file:// 亦可運作）
   data/meta.json             不含 rows 的公開摘要（最後交易日、設定、summary、各股統計）
   data/kline/HK_xxxxx.json   每隻股票日線（compact rows）
@@ -190,6 +191,12 @@ def write_static(site: dict[str, Any] | None = None, docs_dir: Any = None) -> di
     html = frontend_html_path.read_text(encoding="utf-8")
     out_html = render_index_html(html)
     (docs / "index.html").write_text(out_html, encoding="utf-8")
+
+    # Admin 管理頁（獨立單檔 HTML；以 GitHub Token 直接加減 data/watchlist.csv 並觸發 Actions）
+    admin_html_path = FRONTEND_DIR / "admin.html"
+    if admin_html_path.exists():
+        (docs / "admin.html").write_text(admin_html_path.read_text(encoding="utf-8"), encoding="utf-8")
+
     (docs / ".nojekyll").write_text("", encoding="utf-8")
 
     return {

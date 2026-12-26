@@ -22,7 +22,8 @@ GitHub Actions（cron 09:20 UTC / 17:20 HKT，週一至五）
        7. 寫 data/state.json
   └─ commit + push：docs/、data/cache/、data/snapshots.json、data/watchlist.csv、data/config.csv、data/state.json
 GitHub Pages（main 分支 /docs）
-  └─ https://nkscrypto8899.github.io/hk-stock-connect-calc/（唯讀、免伺服器）
+  ├─ https://nkscrypto8899.github.io/hk-stock-connect-calc/（Dashboard，唯讀、免伺服器）
+  └─ https://nkscrypto8899.github.io/hk-stock-connect-calc/admin.html（⚙️ Admin：瀏覽器 + GitHub Token 加減 watchlist → 觸發上面 workflow）
 ```
 
 - 不需要 Futu OpenD、不需要任何伺服器；本機亦可以 `start.bat` 啟動 FastAPI Dashboard。
@@ -164,6 +165,23 @@ default_days,365
 
 ### 新增／移除股票
 
+#### 方法 A：⚙️ Admin 管理頁（推薦；免安裝、免改檔）
+
+- 開啟 **<https://nkscrypto8899.github.io/hk-stock-connect-calc/admin.html>**（Dashboard 的免費數據工具列也有「⚙️ 管理股票 Admin」按鈕；本機則是 `http://127.0.0.1:8765/admin.html`）。
+- 建立 GitHub Token（建議 **Fine-grained token**，只授權此 repo）：
+  1. GitHub 右上角頭像 → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**。
+  2. **Repository access**：Only select repositories → 只選 `nkscrypto8899/hk-stock-connect-calc`。
+  3. **Permissions**：`Contents` = **Read and write**（讀寫 `data/watchlist.csv`）；`Actions` = **Read and write**（觸發 workflow）；其他保持 No access。
+  4. 複製 token（`github_pat_...`）貼到 Admin 頁 →「🔌 連線並載入」。
+  - 如用 classic token：需要 `repo` 及 `workflow` scope。
+- 連線後列表會顯示目前 watchlist（名稱、最後交易日、溢價、狀態取自 `docs/data/meta.json`）：
+  - 輸入代碼（逗號／分號／空格批量，例 `700, hk.01810; 02546`）→「➕ 加入清單」，新項目顯示「待儲存」。
+  - 按某行「移除」標記移除，可在下方「↺ 復原」或按「取消」放棄新加入項目。
+  - 「💾 儲存 watchlist 並更新」→ 確認 → GitHub API PUT 更新 `data/watchlist.csv`（單一 commit `chore(watchlist): add …; remove …`，含 SHA／409 自動重試）→ 如有勾選「儲存後立即觸發 GitHub Actions」，會呼叫 `daily.yml` 的 `workflow_dispatch`，約 1–2 分鐘後 Dashboard 更新；可按「⟳ 重新載入」查看最新預覽。
+- 安全性：Admin 頁是純靜態 HTML，**沒有後端**；token 只存在你的瀏覽器（可選 `localStorage` 記住或只存 `sessionStorage`），只會直接送到 `api.github.com`，不會寫入 repo 或 `docs/`；頁面已設 `noindex`，但 Pages 本身公開——沒有 token 不能作任何修改，所有變更都有 GitHub commit 記錄。用完可按「清除 token」。
+
+#### 方法 B：本機 Dashboard／手動改檔
+
 - 本機 Dashboard 新增／刪除後 commit push（會更新 `data/watchlist.csv`、`data/cache/`、`data/snapshots.json`）。
 - 或直接編輯 `data/watchlist.csv`：
 
@@ -180,7 +198,9 @@ HK.02546
 gh api repos/nkscrypto8899/hk-stock-connect-calc/contents/data/watchlist.csv --jq .content   # 只讀示範
 ```
 
-最簡單是修改 `data/watchlist.csv` 後，手動觸發 `gh workflow run daily.yml`；Actions 會自動下載新股日線並更新 `docs/`。
+最簡單是用 Admin 管理頁儲存（自動觸發 Actions）；或修改 `data/watchlist.csv` 後，手動觸發 `gh workflow run daily.yml`。Actions 會自動下載新股日線並更新 `docs/`。
+
+> Admin 頁原始檔為 `frontend/admin.html`，`export_static.py`／`daily_job.py` 會自動複製成 `docs/admin.html`；修改 `frontend/admin.html` 後記得重新匯出並 push。
 
 ### 修改前端後重新匯出 docs/
 
@@ -205,6 +225,11 @@ git add docs frontend && git commit -m "feat: update dashboard UI" && git push
 | 想改回 QFQ 數據 | 本版刻意用 raw 價；如需 QFQ 可自行在 `free_data.py` 改用騰訊 `qfq` 端點（`newfqkline` 已是 raw，需另接），並在 README 說明差異 |
 | 本機 8765 埠被佔用 | `python backend\app.py --port 9000`；或 `stop.bat` 停止舊程序 |
 | 通知重複／收不到 | 檢查 Secrets 名稱是否正確、bot 是否在群組；用 `--test-send` 測試；去重只針對相同結果指紋，市況變動會再發 |
+| Admin 頁 404 | 確認 `docs/admin.html` 已 push（`python backend\export_static.py` 會自動複製）；本機用 `http://127.0.0.1:8765/admin.html` |
+| Admin 連線 401／403／404 | 401 = token 無效或過期；403 = token 權限不足（需 `Contents: Read and write`；觸發 Actions 需 `Actions: Read and write`／classic `workflow` scope）或限流；404 = repo 名稱打錯或 token 沒有該 repo 權限 |
+| Admin 儲存 409 | `watchlist.csv` 剛被其他人／Actions 更新，按「⟳ 重新載入」後再試（程式已自動重試一次） |
+| Admin 儲存成功但 Dashboard 未更新 | 若未勾選「儲存後立即觸發 GitHub Actions」，請到 Actions 手動 Run workflow；或 Pages 仍在部署（等 1–2 分鐘再「重新載入」） |
+| Admin 不想留 token | 取消勾選「記住 token」只存 `sessionStorage`（關閉分頁即清），或按「清除 token」 |
 
 ---
 
@@ -212,3 +237,4 @@ git add docs frontend && git commit -m "feat: update dashboard UI" && git push
 
 - 只使用公開市場數據及公開 GitHub Pages；不要把 Telegram token 寫入檔案或 commit（只用環境變數／GitHub Secrets）。
 - 請勿把個人資料、付費數據或券商 API 密鑰放入 repo。
+- Admin 管理頁（`admin.html`）不會儲存任何 token 到伺服器；token 只在使用者瀏覽器內，直接與 `api.github.com` 通訊。建議用只授權此 repo、只開 `Contents`＋`Actions` 權限的 Fine-grained token，並設定到期日；如在共用電腦使用，請勿勾選「記住 token」。

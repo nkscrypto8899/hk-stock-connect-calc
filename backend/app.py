@@ -97,6 +97,17 @@ def index() -> Response:
     return _no_cache_headers(resp)
 
 
+@app.get("/admin", response_class=HTMLResponse)
+@app.get("/admin.html", response_class=HTMLResponse)
+def admin_page() -> Response:
+    """股票管理 Admin 頁（以 GitHub Token 直接加減 data/watchlist.csv；本機及靜態版共用同一檔案）。"""
+    p = FRONTEND_DIR / "admin.html"
+    if not p.exists():
+        return PlainTextResponse("frontend/admin.html 不存在", status_code=404)
+    resp = HTMLResponse(p.read_text(encoding="utf-8"))
+    return _no_cache_headers(resp)
+
+
 @app.get("/favicon.ico")
 def favicon() -> Response:
     return Response(status_code=204)
