@@ -133,12 +133,35 @@ def refresh_codes(
     say(f"日線抓取範圍：{fetch_start} → {fetch_end}（未復權原始價）")
 
     fstate = fd.FetchState(source_order=["tencent", "eastmoney"], em_breaker=2)
+    snaps_all = store.load_snapshots()
 
     def _one(hk: str) -> dict[str, Any]:
-        out: dict[str, Any] = {"code": hk, "ok": False, "name": "", "rows": 0, "source": "", "error": "", "stale": False}
+        out: dict[str, Any] = {
+            "code": hk,
+            "ok": False,
+            "pending": False,
+            "name": "",
+            "rows": 0,
+            "source": "",
+            "error": "",
+            "note": "",
+            "stale": False,
+        }
         existing = store.load_cache(hk)
         q = quotes.get(hk) or {}
-        name = str(q.get("name") or "").strip()
+        snap = snaps_all.get(hk) or {}
+        prelisted = bool(q.get("prelisted") or (not q.get("name") and snap.get("prelisted")))
+        name = str(q.get("name") or snap.get("name") or "").strip()
+        # 新上市前（騰訊報價 [40]='U'，例如招股／待上市）未有日線：不當作失敗，標記為 pending
+        if prelisted and existing is None:
+            out.update(
+                {
+                    "pending": True,
+                    "name": name or hk,
+                    "note": "新上市／未開始交易（未有日線）",
+                }
+            )
+            return out
         issued = float(q.get("total_shares") or 0)
         outstanding = float(q.get("h_shares") or 0)
         if (issued <= 0 or outstanding <= 0) and existing is not None and not existing.empty:
@@ -201,15 +224,22 @@ def refresh_codes(
             except Exception as exc:  # noqa: BLE001
                 res = {"code": hk, "ok": False, "name": "", "rows": 0, "source": "", "error": f"{type(exc).__name__}: {exc}"}
             results_map[hk] = res
-            say(f"{'✓' if res.get('ok') else '✗'} {hk} {res.get('name') or ''} {res.get('rows') or 0} 筆 {res.get('error') or ''}".strip())
+            mark = "✓" if res.get("ok") else ("⏳" if res.get("pending") else "✗")
+            say(
+                f"{mark} {hk} {res.get('name') or ''} {res.get('rows') or 0} 筆 "
+                f"{res.get('note') or res.get('error') or ''}".strip()
+            )
 
     results = [results_map[hk] for hk in watch]
     success = sum(1 for r in results if r.get("ok"))
+    pending = sum(1 for r in results if r.get("pending") and not r.get("ok"))
+    failed = len(watch) - success - pending
     return {
-        "ok": success > 0,
+        "ok": success > 0 or (pending > 0 and failed == 0),
         "total": len(watch),
         "success": success,
-        "failed": len(watch) - success,
+        "pending": pending,
+        "failed": failed,
         "results": results,
         "invalid": invalid,
         "expected_last_date": completed,

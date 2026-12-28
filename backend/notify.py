@@ -27,8 +27,8 @@ if hasattr(sys.stdout, "reconfigure"):
 TELEGRAM_API = "https://api.telegram.org"
 MAX_MESSAGE_CHARS = 4000
 
-STATUS_EMOJI = {"reached": "🟢", "near": "🟡", "far": "🔴", "error": "⚠️"}
-STATUS_TEXT = {"reached": "已達標", "near": "接近", "far": "未達標", "error": "數據異常"}
+STATUS_EMOJI = {"reached": "🟢", "near": "🟡", "far": "🔴", "pending": "⏳", "error": "⚠️"}
+STATUS_TEXT = {"reached": "已達標", "near": "接近", "far": "未達標", "pending": "新上市", "error": "數據異常"}
 WEEKDAY_ZH = ["一", "二", "三", "四", "五", "六", "日"]
 
 
@@ -107,14 +107,15 @@ def format_daily_message(site: dict[str, Any], site_url: str | None = None) -> s
         circ_txt = "—"
     lines.append(f"🎯 目標日：{target} · 目標日均流通市值：{circ_txt} · 剩餘 R = {r_days} 日")
     lines.append("━━━━━━━━━━━━━━")
-    lines.append(
-        "🟢 已達標 {reached} · 🟡 接近 {near} · 🔴 未達標 {far} · ⚠️ 數據異常 {error}".format(
-            reached=summary.get("reached", 0),
-            near=summary.get("near", 0),
-            far=summary.get("far", 0),
-            error=summary.get("error", 0),
-        )
+    summary_line = "🟢 已達標 {reached} · 🟡 接近 {near} · 🔴 未達標 {far} · ⚠️ 數據異常 {error}".format(
+        reached=summary.get("reached", 0),
+        near=summary.get("near", 0),
+        far=summary.get("far", 0),
+        error=summary.get("error", 0),
     )
+    if summary.get("pending"):
+        summary_line += f" · ⏳ 新上市 {summary.get('pending')}"
+    lines.append(summary_line)
     if summary.get("stale"):
         lines.append(f"⏳ 快取未更新：{summary.get('stale')} 隻")
 
@@ -128,6 +129,9 @@ def format_daily_message(site: dict[str, Any], site_url: str | None = None) -> s
             emoji = STATUS_EMOJI.get(st, "⚪")
             code = r.get("displayCode") or str(r.get("code") or "").split(".")[-1]
             name = r.get("name") or r.get("code") or ""
+            if st == "pending":
+                lines.append(f"{emoji} {code} {name}：{r.get('dataError') or '新上市／未開始交易（未有日線）'}")
+                continue
             if st == "error" or r.get("dataError"):
                 lines.append(f"{emoji} {code} {name}：{r.get('dataError') or '數據異常'}")
                 continue

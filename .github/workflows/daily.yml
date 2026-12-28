@@ -2,9 +2,15 @@ name: HK Stock Connect Calc Daily
 
 on:
   schedule:
-    # 09:20 UTC = 17:20 HKT（UTC+8），週一至五收市後。
-    # GitHub 免費 cron 可能延遲數分鐘至數十分鐘；需要即時補跑時用 Actions → Run workflow。
-    - cron: '20 9 * * 1-5'
+    # GitHub 免費 cron 只保證「盡量」觸發，繁忙時段可能延遲數小時甚至漏跑（2026-12-28 曾完全冇觸發）。
+    # 因此每個交易日收市後安排 5 次（UTC 09:20/10:20/11:20/12:20/13:20 = HKT 17:20/18:20/19:20/20:20/21:20），
+    # 並帶 --skip-if-fresh：第一次成功更新後，同日之後的排程會快速略過（不重複 commit／通知）；
+    # 若早段排程被延遲或漏跑，後段排程會自動補上；手動 Run workflow 及 repository_dispatch 則一定完整執行。
+    - cron: '20 9 * * 1-5'    # 17:20 HKT
+    - cron: '20 10 * * 1-5'   # 18:20 HKT
+    - cron: '20 11 * * 1-5'   # 19:20 HKT
+    - cron: '20 12 * * 1-5'   # 20:20 HKT
+    - cron: '20 13 * * 1-5'   # 21:20 HKT
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,6 +28,9 @@ on:
         required: false
         default: false
         type: boolean
+  # 可選：用外部 cron（例如 cron-job.org）定時 POST /repos/{owner}/{repo}/dispatches（event_type=daily）作後備觸發
+  repository_dispatch:
+    types: [daily]
 
 permissions:
   contents: write
@@ -75,8 +84,29 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "${{ inputs.force_notify }}" = "true" ]; then ARGS="$ARGS --force-send"; fi
           if [ "${{ inputs.skip_refresh }}" = "true" ]; then ARGS="$ARGS --skip-refresh"; fi
-          echo "python backend/daily_job.py $ARGS"
+          # 排程／外部 dispatch 才加 --skip-if-fresh；手動 Run workflow 一定完整執行
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then ARGS="$ARGS --skip-if-fresh"; fi
+          echo "python -X utf8 backend/daily_job.py $ARGS"
           python -X utf8 backend/daily_job.py $ARGS
+
+      - name: Write job summary
+        if: always()
+        run: |
+          python -X utf8 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          p = Path("docs/data/meta.json")
+          if not p.exists():
+              print("⚠️ docs/data/meta.json 不存在")
+              raise SystemExit(0)
+          m = json.loads(p.read_text(encoding="utf-8"))
+          s = m.get("summary") or {}
+          print(f"### 入通價更新摘要")
+          print(f"- 資料時間：{m.get('generated_at_hkt') or '—'}")
+          print(f"- 最後完成交易日：{m.get('expected_last_date') or '—'}")
+          print(f"- 股票 {s.get('total', 0)} 隻：🟢 {s.get('reached', 0)} · 🟡 {s.get('near', 0)} · 🔴 {s.get('far', 0)} · ⏳ 新上市 {s.get('pending', 0)} · ⚠️ {s.get('error', 0)} · ⏳ 未更新 {s.get('stale', 0)}")
+          print(f"- Dashboard：{m.get('config', {}).get('target_date', '')} 目標日均流通市值 {m.get('config', {}).get('target_circ', '')} 億")
+          PY
 
       - name: Commit results
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true) }}

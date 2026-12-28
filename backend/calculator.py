@@ -130,6 +130,7 @@ def status_label(status: str) -> str:
         "reached": "🟢 已達標",
         "near": "🟡 接近",
         "far": "🔴 未達標",
+        "pending": "⏳ 新上市",
         "error": "⚠️ 數據異常",
     }.get(status, status)
 

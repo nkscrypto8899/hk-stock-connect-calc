@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,20 @@ CONFIG_DEFAULTS: dict[str, Any] = {
     "default_days": 365,
 }
 CONFIG_KEYS = ("start_date", "target_date", "target_circ", "holidays", "default_days")
+
+
+def atomic_replace(tmp: Path, dst: Path, retries: int = 6, delay: float = 0.12) -> None:
+    """Windows 上 dst 可能被防毒／索引／其他執行緒短暫鎖住 → PermissionError 時自動重試。"""
+    last: Exception | None = None
+    for i in range(max(1, retries)):
+        try:
+            tmp.replace(dst)
+            return
+        except PermissionError as exc:
+            last = exc
+            time.sleep(delay * (i + 1))
+    if last is not None:
+        raise last
 
 
 def now_hkt_iso() -> str:
@@ -274,7 +289,7 @@ def save_cache(code: str, df: pd.DataFrame) -> str:
     out = fd.normalize_cache_df(df, code=code)
     tmp = p.with_name(p.name + ".tmp")
     out.to_csv(tmp, index=False, encoding="utf-8-sig")
-    tmp.replace(p)
+    atomic_replace(tmp, p)
     return str(p)
 
 
@@ -306,7 +321,7 @@ def save_snapshots(data: dict[str, dict[str, Any]]) -> None:
     SNAPSHOTS_JSON.parent.mkdir(parents=True, exist_ok=True)
     tmp = SNAPSHOTS_JSON.with_name(SNAPSHOTS_JSON.name + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(SNAPSHOTS_JSON)
+    atomic_replace(tmp, SNAPSHOTS_JSON)
 
 
 def upsert_snapshots(updates: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -344,6 +359,8 @@ def _live_from_snapshot(snap: dict[str, Any] | None) -> dict[str, Any]:
         "hShares": s.get("h_shares"),
         "lotSize": s.get("lot_size"),
         "currency": s.get("currency") or "HKD",
+        "listingStatus": s.get("listing_status") or "",
+        "prelisted": bool(s.get("prelisted")),
         "suspension": bool(s.get("suspension")),
         "fetchedAt": s.get("fetched_at") or "",
     }
@@ -357,6 +374,7 @@ def stock_meta(
     hk = fd.code_to_hk(code)
     snap = snaps.get(hk) or {}
     df = load_cache(hk)
+    prelisted = bool(snap.get("prelisted") or snap.get("listing_status") == "U")
     error = ""
     stats: dict[str, Any] = {
         "rows": 0,
@@ -368,6 +386,8 @@ def stock_meta(
         "expectedLastDate": expected_last_date or "",
         "error": "",
         "usedFutuCache": False,
+        "pendingListing": False,
+        "pendingListingText": "",
     }
     name = str(snap.get("name") or "")
     if df is not None and not df.empty:
@@ -381,6 +401,10 @@ def stock_meta(
             name = str(df["name"].iloc[-1] or "")
         if expected_last_date and stats["lastDate"] < expected_last_date:
             stats["stale"] = True
+    elif prelisted:
+        # 新上市前（騰訊報價 status 'U'）：未有日線屬正常，唔算數據異常
+        stats["pendingListing"] = True
+        stats["pendingListingText"] = "新上市／未開始交易（未有日線）"
     else:
         error = "未快取日線資料"
         stats["error"] = error
@@ -390,6 +414,7 @@ def stock_meta(
         "name": name or hk,
         "stats": stats,
         "live": _live_from_snapshot(snap),
+        "pendingListing": bool(stats["pendingListing"]),
     }
 
 
@@ -416,11 +441,15 @@ def compute_result(
         holidays=config.get("holidays", ""),
     )
     data_error = calc.get("dataError") or ""
-    if df is None:
-        data_error = "未快取日線資料"
-    status = calc_mod.classify(calc.get("premiumPct"), data_error or None)
     live = meta.get("live") or {}
     stats = meta.get("stats") or {}
+    pending_listing = bool(meta.get("pendingListing") or stats.get("pendingListing"))
+    if df is None:
+        data_error = "新上市／未開始交易（未有日線）" if pending_listing else "未快取日線資料"
+    if pending_listing and df is None:
+        status = "pending"
+    else:
+        status = calc_mod.classify(calc.get("premiumPct"), data_error or None)
     result = dict(calc)
     result.update(
         {
@@ -429,6 +458,7 @@ def compute_result(
             "name": meta.get("name") or code,
             "status": status,
             "statusLabel": calc_mod.status_label(status),
+            "pendingListing": pending_listing,
             "stale": bool(stats.get("stale")),
             "livePrice": live.get("lastPrice"),
             "liveChangePct": live.get("changePct"),
@@ -450,6 +480,7 @@ def summary_from_results(results: list[dict[str, Any]]) -> dict[str, Any]:
         "reached": 0,
         "near": 0,
         "far": 0,
+        "pending": 0,
         "error": 0,
         "stale": 0,
         "latestLastDate": "",
@@ -479,10 +510,18 @@ def build_results(
     for meta in stock_list:
         df = load_cache(meta["code"])
         results.append(compute_result(meta, cfg, df))
+    def _sort_group(r: dict[str, Any]) -> int:
+        st = r.get("status")
+        if st == "pending":
+            return 1
+        if st == "error":
+            return 2
+        return 0
+
     results_sorted = sorted(
         results,
         key=lambda r: (
-            0 if r["status"] != "error" else 1,
+            _sort_group(r),
             float(r.get("premiumPct") or 0.0),
             r["code"],
         ),

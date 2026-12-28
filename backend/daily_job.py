@@ -38,6 +38,7 @@ STATE_DEFAULTS: dict[str, Any] = {
     "last_run_hkt": "",
     "last_run_date": "",
     "last_completed_trade_date": "",
+    "last_watchlist": [],
     "last_summary": {},
     "last_refresh": {},
     "last_export": {},
@@ -61,7 +62,47 @@ def save_state(state: dict[str, Any]) -> None:
     STATE_JSON.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE_JSON.with_name(STATE_JSON.name + ".tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(STATE_JSON)
+    store.atomic_replace(tmp, STATE_JSON)
+
+
+def _norm_codes(codes: Any) -> list[str]:
+    out: list[str] = []
+    for c in codes or []:
+        s = str(c or "").strip().upper()
+        if s and s not in out:
+            out.append(s)
+    return sorted(out)
+
+
+def is_already_fresh(state: dict[str, Any], watch: list[str], completed: str) -> bool:
+    """今日（HKT）是否已成功更新到最新完成交易日，且 watchlist 無變更。
+
+    用於 GitHub Actions 多重排程：第一次成功後，同日之後的排程／重複觸發會快速略過，
+    避免重複 commit 及重複 Telegram；如 watchlist 有加減、上次有失敗或 docs 不存在則會再跑。
+    """
+    if not completed:
+        return False
+    today = store.now_hkt_str()[:10]
+    if state.get("last_run_date") != today:
+        return False
+    if str(state.get("last_completed_trade_date") or "") != str(completed):
+        return False
+    if _norm_codes(state.get("last_watchlist")) != _norm_codes(watch):
+        return False
+    lr = state.get("last_refresh") or {}
+    if not lr or int(lr.get("failed") or 0) != 0:
+        return False
+    le = state.get("last_export") or {}
+    if not le:
+        return False
+    meta = Path(cfg_mod.DOCS_DIR) / "data" / "meta.json"
+    if not meta.exists():
+        return False
+    if notify.notify_configured():
+        nt = state.get("notify") or {}
+        if nt.get("last_ok") is False:
+            return False
+    return True
 
 
 def notify_fingerprint(site: dict[str, Any]) -> str:
@@ -90,12 +131,16 @@ def notify_fingerprint(site: dict[str, Any]) -> str:
 def _print_summary(site: dict[str, Any]) -> None:
     s = site.get("summary") or {}
     print("")
+    pending_txt = f"｜⏳ 新上市 {s.get('pending', 0)}" if s.get("pending") else ""
     print(
         f"📊 入通價摘要：共 {s.get('total', 0)} 隻｜🟢 已達標 {s.get('reached', 0)}｜"
-        f"🟡 接近 {s.get('near', 0)}｜🔴 未達標 {s.get('far', 0)}｜⚠️ 數據異常 {s.get('error', 0)}"
+        f"🟡 接近 {s.get('near', 0)}｜🔴 未達標 {s.get('far', 0)}｜⚠️ 數據異常 {s.get('error', 0)}{pending_txt}"
     )
     print(f"最後交易日：{site.get('expected_last_date') or '—'}｜產生時間：{site.get('generated_at_hkt') or '—'}")
     for r in site.get("results") or []:
+        if r.get("status") == "pending":
+            print(f"  ⏳ {r.get('code')} {r.get('name') or ''}：{r.get('dataError') or '新上市／未開始交易（未有日線）'}")
+            continue
         if r.get("status") == "error" or r.get("dataError"):
             print(f"  ⚠️ {r.get('code')} {r.get('name') or ''}：{r.get('dataError') or '數據異常'}")
             continue
@@ -132,6 +177,21 @@ def run(args: argparse.Namespace) -> int:
         watch = fd.split_codes_input(codes_raw)
     state = load_state()
 
+    # GitHub Actions 多重排程防重：今日已更新到最新完成交易日就快速略過
+    if getattr(args, "skip_if_fresh", False) and not codes_raw and watch:
+        completed_probe = ""
+        try:
+            completed_probe = fd.latest_completed_trade_date()
+        except Exception:  # noqa: BLE001
+            completed_probe = ""
+        if is_already_fresh(state, watch, completed_probe):
+            print(
+                f"✅ 今日資料已是最新（最後完成交易日 {completed_probe}，"
+                f"上次更新 {state.get('last_run_hkt') or state.get('last_run_at') or '—'}，"
+                f"watchlist {len(watch)} 隻無變更），略過重複執行。"
+            )
+            return 0
+
     print(f"▶ 入通價每日 job 開始（{'DRY-RUN' if dry_run else '正式'}）")
     print(f"  設定：start={cfg.get('start_date')} target={cfg.get('target_date')} circ={cfg.get('target_circ')}")
     print(f"  watchlist：{len(watch)} 隻")
@@ -148,12 +208,16 @@ def run(args: argparse.Namespace) -> int:
             "at": refreshed.get("fetched_at"),
             "total": refreshed.get("total"),
             "success": refreshed.get("success"),
+            "pending": refreshed.get("pending", 0),
             "failed": refreshed.get("failed"),
             "history_start": refreshed.get("history_start"),
+            "pending_codes": [
+                r.get("code") for r in refreshed.get("results") or [] if r.get("pending") and not r.get("ok")
+            ],
             "errors": [
                 {"code": r.get("code"), "error": r.get("error")}
                 for r in refreshed.get("results") or []
-                if not r.get("ok")
+                if not r.get("ok") and not r.get("pending")
             ],
         }
     elif not watch:
@@ -226,13 +290,23 @@ def run(args: argparse.Namespace) -> int:
             "last_summary": site.get("summary") or {},
         }
     )
+    if not codes_raw:
+        state["last_watchlist"] = _norm_codes(watch)
     save_state(state)
 
-    # 退出碼：全部刷新失敗且完全沒有任何日線資料才算失敗
+    # 退出碼：全部刷新失敗且完全沒有任何日線資料才算失敗（新上市 pending 唔算失敗）
     total_rows = sum(len(s.get("rows") or []) for s in site.get("stocks") or [])
-    if refreshed and refreshed.get("total") and refreshed.get("success") == 0 and total_rows == 0:
+    if (
+        refreshed
+        and refreshed.get("total")
+        and refreshed.get("success") == 0
+        and int(refreshed.get("pending") or 0) != int(refreshed.get("total") or 0)
+        and total_rows == 0
+    ):
         print("❌ 所有股票刷新失敗且無舊快取可用。")
         return 2
+    if refreshed and refreshed.get("pending"):
+        print(f"⏳ 有 {refreshed.get('pending')} 隻新上市／未開始交易（未有日線），上市後會自動下載。")
     if refreshed and refreshed.get("failed"):
         print(f"⚠ 有 {refreshed.get('failed')} 隻刷新失敗（已保留舊快取，詳見上方訊息）。")
     print("✔ 完成")
@@ -246,6 +320,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--export-only", action="store_true", help="只匯出 docs/（等於 --skip-refresh 且不發通知）")
     p.add_argument("--no-export", action="store_true", help="不寫出 docs/（只刷新＋通知）")
     p.add_argument("--force-send", action="store_true", help="忽略去重，強制再發 Telegram")
+    p.add_argument(
+        "--skip-if-fresh",
+        action="store_true",
+        help="如今日已成功更新到最新完成交易日（且 watchlist 無變更）就即刻略過（GitHub Actions 多重排程用）",
+    )
     p.add_argument("--test-send", action="store_true", help="發送 Telegram 測試訊息")
     p.add_argument("--codes", default="", help="只處理指定代碼（逗號分隔），預設用 watchlist")
     return p

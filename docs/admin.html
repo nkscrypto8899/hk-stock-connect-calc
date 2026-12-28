@@ -334,6 +334,7 @@
           reached: { emoji: "🟢", text: "已達標", cls: "up" },
           near: { emoji: "🟡", text: "接近", cls: "warn" },
           far: { emoji: "🔴", text: "未達標", cls: "down" },
+          pending: { emoji: "⏳", text: "新上市（未有日線）", cls: "info" },
           error: { emoji: "⚠️", text: "數據異常", cls: "muted" },
         };
 
@@ -568,6 +569,8 @@
                 if (pendingNew && !r) {
                   nameCell = '<span style="color: var(--warn)">新加入（儲存後由 Actions 下載）</span>';
                   statusCell = '<span class="pill info">待儲存</span>';
+                } else if (r && r.status === "pending") {
+                  statusCell = '<span class="pill info">⏳ 新上市（未有日線）</span>';
                 } else if (r && !r.dataError && typeof r.premiumPct === "number") {
                   const st = STATUS[r.status] || STATUS.error;
                   const prem = r.premiumPct;

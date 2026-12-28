@@ -210,10 +210,17 @@ def fetch_tencent_quotes(
                 "total_shares": total_shares if total_shares > 0 else None,
                 "h_shares": h_shares if h_shares > 0 else None,
                 "currency": safe_str(p[75]) if len(p) > 75 else "HKD",
+                # [40] = 上市狀態：'U' 代表已招股／未開始交易（新上市前）；正常交易股份為空字串
+                "listing_status": safe_str(p[40]) if len(p) > 40 else "",
                 "source": "tencent_quote",
             }
+            item["prelisted"] = item["listing_status"] == "U"
             item["suspension"] = bool(
-                price is None or price <= 0 or item["market_cap"] is None or item["market_cap"] <= 0
+                item["prelisted"]
+                or price is None
+                or price <= 0
+                or item["market_cap"] is None
+                or item["market_cap"] <= 0
             )
             out[hk_code] = item
 
@@ -242,6 +249,8 @@ def snapshots_from_quotes(snaps: dict[str, dict[str, Any]], fetched_at: str) -> 
             "h_shares": q.get("h_shares"),
             "lot_size": q.get("lot_size"),
             "currency": q.get("currency") or "HKD",
+            "listing_status": q.get("listing_status") or "",
+            "prelisted": bool(q.get("prelisted")),
             "suspension": bool(q.get("suspension")),
             "fetched_at": fetched_at,
         }

@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
@@ -45,26 +46,8 @@ def tearDownModule() -> None:
     shutil.rmtree(_TMP, ignore_errors=True)
 
 
-def seed_sample_700() -> None:
-    """建立一隻合成股票 HK.00700（3 日日線、股數 90 億、快照）用於 build/export 測試。"""
-    store.write_watchlist(["00700"])
-    store.save_snapshots(
-        {
-            "HK.00700": {
-                "code": "HK.00700",
-                "name": "騰訊控股",
-                "last_price": 359.0,
-                "prev_close": 355.0,
-                "change_pct": 1.13,
-                "quote_time": "2026/12/24 16:08:00",
-                "total_shares": 9_000_000_000,
-                "h_shares": 9_000_000_000,
-                "lot_size": 100,
-                "currency": "HKD",
-                "fetched_at": "2026-12-24T16:30:00+08:00",
-            }
-        }
-    )
+def _write_700_cache() -> None:
+    """只寫 HK.00700 的合成日線快取（3 日、股數 90 億），不改 watchlist／snapshots。"""
     raw = fd._finalize_daily(
         fd._rows_to_daily_df(
             [
@@ -79,6 +62,49 @@ def seed_sample_700() -> None:
         "00700",
         fd.build_cache_dataframe(raw, "00700", "騰訊控股", 9_000_000_000, 9_000_000_000, fetched_at="2026-12-24T16:30:00+08:00"),
     )
+
+
+def _snap_700() -> dict:
+    return {
+        "code": "HK.00700",
+        "name": "騰訊控股",
+        "last_price": 359.0,
+        "prev_close": 355.0,
+        "change_pct": 1.13,
+        "quote_time": "2026/12/24 16:08:00",
+        "total_shares": 9_000_000_000,
+        "h_shares": 9_000_000_000,
+        "lot_size": 100,
+        "currency": "HKD",
+        "fetched_at": "2026-12-24T16:30:00+08:00",
+    }
+
+
+def _snap_prelisted(code: str = "HK.03917", name: str = "昆侖新材") -> dict:
+    """新上市前（騰訊報價 [40]='U'）快照：有股數但未有日線。"""
+    return {
+        "code": code,
+        "name": name,
+        "last_price": 9.03,
+        "prev_close": 9.03,
+        "change_pct": 0.0,
+        "quote_time": "2026/12/28 09:00:00",
+        "total_shares": 40_215_517,
+        "h_shares": 40_215_517,
+        "lot_size": 1000,
+        "currency": "HKD",
+        "listing_status": "U",
+        "prelisted": True,
+        "suspension": True,
+        "fetched_at": "2026-12-28T18:00:00+08:00",
+    }
+
+
+def seed_sample_700() -> None:
+    """建立一隻合成股票 HK.00700（3 日日線、股數 90 億、快照）用於 build/export 測試。"""
+    store.write_watchlist(["00700"])
+    store.save_snapshots({"HK.00700": _snap_700()})
+    _write_700_cache()
 
 
 class TestCodeNormalize(unittest.TestCase):
@@ -447,6 +473,137 @@ class TestSnapshotsAndBuild(unittest.TestCase):
         self.assertGreaterEqual(stats["cached"], 1)
         self.assertEqual(stats["latest_date"], "2026-12-24")
         self.assertIn("tencent_raw", stats["by_source"])
+
+
+class TestPendingListingAndFreshness(unittest.TestCase):
+    """新上市前（未有日線）股票唔當數據異常；以及 GitHub Actions 多重排程 --skip-if-fresh 判斷。"""
+
+    def setUp(self) -> None:
+        store.save_config(
+            {
+                "start_date": "2026-07-01",
+                "target_date": "2026-12-31",
+                "target_circ": 93.0,
+                "holidays": "2026-12-25;2026-12-26;2027-01-01",
+            }
+        )
+        store.write_watchlist(["00700", "03917"])
+        store.save_snapshots({"HK.00700": _snap_700(), "HK.03917": _snap_prelisted()})
+        _write_700_cache()
+        store.delete_cache("03917")
+
+    def test_pending_meta_and_result(self) -> None:
+        snaps = store.load_snapshots()
+        meta = store.stock_meta("HK.03917", snaps, expected_last_date="2026-12-28")
+        self.assertTrue(meta["pendingListing"])
+        self.assertTrue(meta["stats"]["pendingListing"])
+        self.assertEqual(meta["stats"]["error"], "")
+        self.assertFalse(meta["stats"]["stale"])
+        self.assertEqual(meta["name"], "昆侖新材")
+        self.assertTrue(meta["live"]["prelisted"])
+        self.assertEqual(meta["live"]["listingStatus"], "U")
+        res = store.compute_result(meta, store.load_config(), None)
+        self.assertEqual(res["status"], "pending")
+        self.assertEqual(res["statusLabel"], "⏳ 新上市")
+        self.assertTrue(res["pendingListing"])
+        self.assertIn("新上市", res["dataError"])
+
+    def test_pending_summary_and_sort(self) -> None:
+        br = store.build_results(store.load_config(), expected_last_date="2026-12-28")
+        self.assertEqual(br["summary"]["total"], 2)
+        self.assertEqual(br["summary"]["pending"], 1)
+        self.assertEqual(br["summary"]["error"], 0)
+        self.assertEqual(br["summary"]["reached"], 1)
+        self.assertEqual([r["code"] for r in br["results"]], ["HK.00700", "HK.03917"])
+        self.assertEqual(br["results"][1]["status"], "pending")
+
+    def test_pending_refresh_not_failure(self) -> None:
+        quotes = {
+            "HK.03917": {
+                "code": "HK.03917",
+                "name": "昆侖新材",
+                "total_shares": 40_215_517,
+                "h_shares": 40_215_517,
+                "prelisted": True,
+                "listing_status": "U",
+            }
+        }
+        with (
+            mock.patch.object(refresh_mod.fd, "fetch_tencent_quotes", return_value=(quotes, [])),
+            mock.patch.object(refresh_mod.fd, "latest_completed_trade_date", return_value="2026-12-28"),
+            mock.patch.object(
+                refresh_mod.fd, "fetch_daily_raw", side_effect=AssertionError("新上市前唔應該抓日線")
+            ),
+        ):
+            res = refresh_mod.refresh_codes(
+                ["HK.03917"], cfg=store.load_config(), options=refresh_mod.RefreshOptions(workers=1)
+            )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["total"], 1)
+        self.assertEqual(res["success"], 0)
+        self.assertEqual(res["pending"], 1)
+        self.assertEqual(res["failed"], 0)
+        r = res["results"][0]
+        self.assertTrue(r["pending"])
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["error"], "")
+        self.assertIn("新上市", r["note"])
+
+    def test_is_already_fresh(self) -> None:
+        meta_path = Path(cfg_mod.DOCS_DIR) / "data" / "meta.json"
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
+        meta_path.write_text("{}", encoding="utf-8")
+        today = store.now_hkt_str()[:10]
+        state = {
+            "last_run_date": today,
+            "last_completed_trade_date": "2026-12-28",
+            "last_watchlist": ["HK.00700", "HK.03917"],
+            "last_refresh": {"total": 2, "success": 1, "pending": 1, "failed": 0},
+            "last_export": {"at": "2026-12-28T18:00:00+08:00"},
+            "notify": {},
+        }
+        watch = ["HK.00700", "HK.03917"]
+        self.assertTrue(daily_job.is_already_fresh(state, watch, "2026-12-28"))
+        # 排程次序不同唔影響
+        self.assertTrue(daily_job.is_already_fresh(state, ["HK.03917", "HK.00700"], "2026-12-28"))
+        # 有新的完成交易日 → 要跑
+        self.assertFalse(daily_job.is_already_fresh(state, watch, "2026-12-29"))
+        # 今日已跑完但 watchlist 改咗 → 要跑
+        self.assertFalse(daily_job.is_already_fresh(state, watch + ["HK.01810"], "2026-12-28"))
+        # 上次有失敗 → 要跑
+        s2 = dict(state, last_refresh={"total": 2, "success": 1, "failed": 1})
+        self.assertFalse(daily_job.is_already_fresh(s2, watch, "2026-12-28"))
+        # 不是今日跑過 → 要跑
+        self.assertFalse(daily_job.is_already_fresh(dict(state, last_run_date="2026-12-26"), watch, "2026-12-28"))
+        # 舊 state 冇 last_watchlist → 要跑
+        s3 = dict(state)
+        s3.pop("last_watchlist")
+        self.assertFalse(daily_job.is_already_fresh(s3, watch, "2026-12-28"))
+        # docs meta 唔存在 → 要跑
+        meta_path.unlink()
+        self.assertFalse(daily_job.is_already_fresh(state, watch, "2026-12-28"))
+
+    def test_pending_notify_message(self) -> None:
+        site = {
+            "generated_at_hkt": "2026-12-28 18:00 HKT",
+            "expected_last_date": "2026-12-28",
+            "config": {"target_date": "2026-12-31", "target_circ": 93, "holidays": "2026-12-25;2026-12-26;2027-01-01"},
+            "summary": {"total": 1, "reached": 0, "near": 0, "far": 0, "pending": 1, "error": 0, "stale": 0},
+            "results": [
+                {
+                    "code": "HK.03917",
+                    "displayCode": "03917",
+                    "name": "昆侖新材",
+                    "status": "pending",
+                    "dataError": "新上市／未開始交易（未有日線）",
+                    "lastDate": "",
+                    "premiumPct": 0,
+                }
+            ],
+        }
+        msg = notify.format_daily_message(site, "")
+        self.assertIn("⏳ 新上市 1", msg)
+        self.assertIn("⏳ 03917 昆侖新材：新上市", msg)
 
 
 class TestExportStatic(unittest.TestCase):

@@ -283,14 +283,20 @@ function downloadText(filename, text, mime) {
 // ============================================================
 function calcStock(stock, targetDate, targetCirc, startDate) {
   const allRows = (stock && stock.rows) || [];
+  const pendingListing = !!(stock && stock.stats && stock.stats.pendingListing);
   const empty = {
     N: 0, lastDate: "", latestClose: 0, avgClose: 0, avgCircMcapYi: 0, circMcapYi: 0,
     avgTurnover: 0, avgMcapYi: 0, issuedShares: 0, outstandingShares: 0, issuedYi: 0, outstandingYi: 0,
     R: 0, requiredFutCirc: 0, requiredPrice: 0, premiumPct: 0, high: 0, low: 0,
     nextDate: "", targetDate: targetDate || "", targetCirc: targetCirc || 0,
-    rows: allRows, filteredRows: [], dataError: "",
+    rows: allRows, filteredRows: [], dataError: "", pendingListing,
   };
-  if (!allRows.length) return Object.assign(empty, { dataError: "沒有日線資料" });
+  if (!allRows.length) {
+    return Object.assign(empty, {
+      dataError: pendingListing ? "新上市／未開始交易（未有日線）" : "沒有日線資料",
+      pendingListing,
+    });
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(targetDate || ""))) return Object.assign(empty, { dataError: "請設定有效的目標日期" });
   if (!(targetCirc > 0)) return Object.assign(empty, { dataError: "目標市值必須大於 0" });
 
@@ -339,19 +345,35 @@ function calcStock(stock, targetDate, targetCirc, startDate) {
 }
 
 function statusOf(calc) {
+  if (calc.pendingListing && !(calc.rows && calc.rows.length)) return "pending";
   if (calc.dataError) return "error";
   if (calc.premiumPct <= 0) return "reached";
   if (calc.premiumPct <= 50) return "near";
   return "far";
 }
 function statusEmoji(calc) {
-  return { reached: "🟢", near: "🟡", far: "🔴", error: "⚠️" }[statusOf(calc)];
+  return { reached: "🟢", near: "🟡", far: "🔴", pending: "⏳", error: "⚠️" }[statusOf(calc)];
 }
 function statusText(calc) {
-  return { reached: "🟢 已達標", near: "🟡 接近", far: "🔴 未達標", error: "⚠️ 數據異常" }[statusOf(calc)];
+  return { reached: "🟢 已達標", near: "🟡 接近", far: "🔴 未達標", pending: "⏳ 新上市（未有日線）", error: "⚠️ 數據異常" }[statusOf(calc)];
 }
 function statusClass(calc) {
-  return { reached: "status-up", near: "status-warn", far: "status-down", error: "status-muted" }[statusOf(calc)];
+  return { reached: "status-up", near: "status-warn", far: "status-down", pending: "status-muted", error: "status-muted" }[statusOf(calc)];
+}
+// 以 HKT 計算「應該已有數據」的最後完成交易日（週一至五 16:10 後計當日；扣除假日表）
+function expectedLastCompletedDate() {
+  const hkt = new Date(Date.now() + 8 * 3600 * 1000);
+  let t = Date.UTC(hkt.getUTCFullYear(), hkt.getUTCMonth(), hkt.getUTCDate());
+  const wd = new Date(t).getUTCDay();
+  const mins = hkt.getUTCHours() * 60 + hkt.getUTCMinutes();
+  if (!(wd >= 1 && wd <= 5 && mins >= 16 * 60 + 10)) t -= 86400000;
+  for (let i = 0; i < 45; i++) {
+    const s = utcDateStr(t);
+    const w = new Date(t).getUTCDay();
+    if (w !== 0 && w !== 6 && !HOLIDAYS.has(s)) return s;
+    t -= 86400000;
+  }
+  return "";
 }
 
 function sourceLabel(src) {
@@ -605,7 +627,7 @@ function renderOverviewBody() {
 }
 
 function summarize(withCalc) {
-  const s = { total: withCalc.length, reached: 0, near: 0, far: 0, error: 0, stale: 0, latestLastDate: "" };
+  const s = { total: withCalc.length, reached: 0, near: 0, far: 0, pending: 0, error: 0, stale: 0, latestLastDate: "" };
   for (const { stock, calc } of withCalc) {
     const st = statusOf(calc);
     s[st] = (s[st] || 0) + 1;
@@ -633,7 +655,12 @@ function renderSummaryCards(withCalc) {
     { label: "🟢 已達標", value: s.reached, sub: "溢價 ≤ 0%", cls: "up" },
     { label: "🟡 接近", value: s.near, sub: "溢價 0% – 50%", cls: "warn" },
     { label: "🔴 未達標", value: s.far, sub: "溢價 > 50%", cls: "down" },
-    { label: "⚠️ 數據異常", value: s.error, sub: s.error ? "請刷新或檢查快取" : "全部正常", cls: "err" },
+    {
+      label: "⚠️ 數據異常",
+      value: s.error,
+      sub: s.error ? "請刷新或檢查快取" : s.pending ? `另有 ${s.pending} 隻新上市（未有日線）` : "全部正常",
+      cls: "err",
+    },
     { label: "⏳ 未更新", value: s.stale, sub: s.stale ? "落後最後完成交易日" : "全部最新", cls: s.stale ? "warn" : "info" },
     { label: "🎯 剩餘交易日 R", value: R + " 天", sub: `目標日 ${targetDate || "—"}（由 ${base || "—"} 起）`, cls: "info" },
     { label: "目標日均流通市值", value: fmt(targetCirc, 1) + " 億", sub: `起始日 ${startDate || "—"}`, cls: "info" },
@@ -671,10 +698,22 @@ function renderInfoStrip() {
   }
   // 過期／異常提示
   if (!manualMode && allStocks.length) {
+    const pendingList = allStocks.filter((s) => s.stats && s.stats.pendingListing).map((s) => s.displayCode);
     const stale = allStocks.filter((s) => s.stats && s.stats.stale).map((s) => s.displayCode);
-    const errs = allStocks.filter((s) => !s.rows || !s.rows.length).map((s) => s.displayCode);
+    const errs = allStocks
+      .filter((s) => (!s.rows || !s.rows.length) && !(s.stats && s.stats.pendingListing))
+      .map((s) => s.displayCode);
     if (errs.length) parts.push(`<span class="err-text">⚠️ 未快取：${esc(errs.join("、"))}</span>`);
+    if (pendingList.length) parts.push(`<span class="warn-text">⏳ 新上市（未有日線）：${esc(pendingList.join("、"))}</span>`);
     if (stale.length) parts.push(`<span class="warn-text">⏳ 快取未更新：${esc(stale.join("、"))}</span>`);
+    // 對照「應該已有數據」的最新完成交易日：抓出 GitHub Actions／排程未更新的情況
+    const expected = expectedLastCompletedDate();
+    const have = String(meta.expected_last_date || "");
+    if (expected && have && expected > have) {
+      parts.push(
+        `<span class="err-text">🚨 資料未更新：應有 ${esc(expected)} 收市數據，但頁面只到 ${esc(have)}（${isStaticView ? "GitHub Actions 可能延遲／未觸發；可到 Actions 手動 Run workflow 或稍後重新整理" : "請按「⟳ 刷新全部」"}）</span>`,
+      );
+    }
   }
   el.innerHTML = parts.join('<span class="sep">·</span>');
 }
@@ -764,7 +803,7 @@ function renderDetail() {
   if (calc.dataError) {
     const er = document.createElement("div");
     er.className = "detail-item error-row";
-    er.textContent = "⚠️ " + calc.dataError;
+    er.textContent = (st === "pending" ? "⏳ " : "⚠️ ") + calc.dataError;
     leftBody.appendChild(er);
   }
   addItem(leftBody, "資料筆數 (N)", calc.N.toLocaleString() + " 筆");

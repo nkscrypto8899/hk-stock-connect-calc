@@ -57,6 +57,7 @@ function applyPayload(payload, opts) {
   manualMode = false;
   const stocks = (payload.stocks || []).map(stockFromPayload);
   appMeta = {
+    generated_at: payload.generated_at || "",
     generated_at_hkt: payload.generated_at_hkt || "",
     expected_last_date: payload.expected_last_date || payload.latest_completed_trade_date || "",
     data_source: payload.data_source || {},
@@ -244,9 +245,11 @@ async function addStock() {
     codeEl.value = "";
     await loadData({ forceConfig: false });
     const added = (d.added || []).join("、");
-    const failures = (d.results || []).filter((r) => !r.ok);
+    const failures = (d.results || []).filter((r) => !r.ok && !r.pending);
+    const pend = (d.results || []).filter((r) => r.pending);
     let msg = added ? `✓ 已新增 ${added}` : "✓ 已下載（已在 watchlist）";
     if (d.invalid && d.invalid.length) msg += ` · 忽略無效：${d.invalid.join("、")}`;
+    if (pend.length) msg += ` · ⏳ 新上市未有日線：${pend.map((r) => r.code.replace(/^HK\./, "")).join("、")}（上市後自動下載）`;
     if (failures.length) msg += ` · 失敗：${failures.map((r) => `${r.code} ${r.error || ""}`).join("；")}`;
     setAddStatus(msg, failures.length ? "err" : "ok");
     if (!isStaticView) checkServer();
@@ -264,8 +267,10 @@ async function refreshAll() {
   try {
     const d = await apiFetch("/api/refresh", { method: "POST" });
     await loadData({ forceConfig: false });
-    const fails = (d.results || []).filter((r) => !r.ok);
+    const fails = (d.results || []).filter((r) => !r.ok && !r.pending);
+    const pend = (d.results || []).filter((r) => r.pending);
     let msg = `✓ 已刷新 ${d.success}/${d.total} 隻（最後完成交易日 ${d.expected_last_date || "—"}）`;
+    if (pend.length) msg += ` · ⏳ 新上市未有日線：${pend.map((r) => r.code.replace(/^HK\./, "")).join("、")}（上市後自動下載）`;
     if (fails.length) msg += ` · 失敗：${fails.map((r) => `${r.code} ${r.error || ""}`).join("；")}`;
     setAddStatus(msg, fails.length ? "err" : "ok");
     checkServer();
@@ -286,7 +291,11 @@ async function refreshStock() {
     const d = await apiFetch(`/api/refresh/${encodeURIComponent(code)}`, { method: "POST" });
     await loadData({ forceConfig: false });
     const r = d.result || {};
-    setAddStatus(`✓ 已刷新 ${code}：${r.rows || 0} 筆（${r.first_date || "—"} → ${r.last_date || "—"}）`, "ok");
+    if (d.pending) {
+      setAddStatus(`⏳ ${code}：${r.note || "新上市／未開始交易（未有日線）"}，上市後會自動下載`, "ok");
+    } else {
+      setAddStatus(`✓ 已刷新 ${code}：${r.rows || 0} 筆（${r.first_date || "—"} → ${r.last_date || "—"}）`, "ok");
+    }
     if (selectedCode === code) {
       renderDetail();
       updateSelectedChart();
@@ -421,7 +430,7 @@ function buildOverviewRows() {
   const rows = withCalc.map(({ stock, calc }) => {
     const p = effectiveParams(stock.code);
     const st = statusOf(calc);
-    const stText = { reached: "已達標", near: "接近", far: "未達標" }[st] || st;
+    const stText = { reached: "已達標", near: "接近", far: "未達標", pending: "新上市（未有日線）" }[st] || st;
     return [
       stock.displayCode, stock.name, calc.N, calc.lastDate,
       calc.dataError ? "" : calc.latestClose.toFixed(3),
@@ -433,7 +442,7 @@ function buildOverviewRows() {
       calc.dataError ? "" : calc.requiredFutCirc.toFixed(4),
       calc.dataError ? "" : calc.requiredPrice.toFixed(4),
       calc.dataError ? "" : calc.premiumPct.toFixed(2),
-      calc.dataError ? "數據異常：" + calc.dataError : stText,
+      calc.dataError ? (st === "pending" ? stText : "數據異常：" + calc.dataError) : stText,
       p.td, p.tc,
 
       sourceLabel(stock.source),

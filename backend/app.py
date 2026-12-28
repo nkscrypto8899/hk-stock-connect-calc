@@ -49,7 +49,9 @@ from config import (
 )
 
 HKT = timezone(timedelta(hours=HKT_OFFSET_HOURS))
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+AUTO_REFRESH_CHECK_SEC = 30
+AUTO_REFRESH_RETRY_MIN = 15
 
 log = logging.getLogger("rutong")
 app = FastAPI(title="入通價 · 目標流通市值計算工具", version=VERSION, docs_url="/api/docs", redoc_url=None)
@@ -163,6 +165,10 @@ def api_health() -> Any:
         "auto_refresh": {
             "enabled": AUTO_REFRESH_ENABLED,
             "at": f"{AUTO_REFRESH_HOUR:02d}:{AUTO_REFRESH_MINUTE:02d} HKT",
+            "mode": "catch-up",
+            "check_interval_sec": AUTO_REFRESH_CHECK_SEC,
+            "retry_minutes": AUTO_REFRESH_RETRY_MIN,
+            "description": "每 30 秒檢查最新完成交易日；如日線未更新（包括錯過 17:30 或當時未開機），會自動補跑刷新＋匯出",
         },
     }
 
@@ -324,7 +330,8 @@ async def api_add(request: Request) -> Any:
                 valid,
                 options=refresh_mod.RefreshOptions(workers=min(3, len(valid)), days=days),
             )
-            ok_codes = [r["code"] for r in res.get("results") or [] if r.get("ok")]
+            # 新上市前（pending）未有日線都加入 watchlist，上市後會自動下載
+            ok_codes = [r["code"] for r in res.get("results") or [] if r.get("ok") or r.get("pending")]
             added, existing, _ = store.add_to_watchlist(ok_codes) if ok_codes else ([], [], [])
             # 已存在 watchlist 但刷新成功的代碼也算 existing
             existing = list(dict.fromkeys(list(existing) + [c for c in ok_codes if c not in added]))
@@ -332,8 +339,12 @@ async def api_add(request: Request) -> Any:
         log.exception("add failed")
         return _err(f"新增失敗：{exc}", 500)
 
-    if not res.get("success"):
-        errs = [f"{r.get('code')}: {r.get('error')}" for r in res.get("results") or [] if r.get("error")]
+    if not res.get("ok"):
+        errs = [
+            f"{r.get('code')}: {r.get('error')}"
+            for r in res.get("results") or []
+            if r.get("error") and not r.get("pending")
+        ]
         body = {
             "ok": False,
             "error": "下載失敗：" + ("；".join(errs) or "未知錯誤"),
@@ -350,6 +361,7 @@ async def api_add(request: Request) -> Any:
         "invalid": invalid,
         "results": results,
         "success": res.get("success"),
+        "pending": res.get("pending", 0),
         "total": res.get("total"),
         "watchlist": store.read_watchlist(),
         "expected_last_date": res.get("expected_last_date") or "",
@@ -408,17 +420,22 @@ def api_refresh() -> Any:
         log.exception("refresh failed")
         return _err(f"刷新失敗：{exc}", 500)
     body = {
-        "ok": bool(res.get("success")),
+        "ok": bool(res.get("ok")),
         "total": res.get("total"),
         "success": res.get("success"),
+        "pending": res.get("pending", 0),
         "failed": res.get("failed"),
         "results": res.get("results") or [],
         "expected_last_date": res.get("expected_last_date") or "",
         "latest_completed_trade_date": res.get("expected_last_date") or "",
         "fetched_at": res.get("fetched_at") or "",
     }
-    if not res.get("success"):
-        errs = [f"{r.get('code')}: {r.get('error')}" for r in res.get("results") or [] if r.get("error")]
+    if not res.get("ok"):
+        errs = [
+            f"{r.get('code')}: {r.get('error')}"
+            for r in res.get("results") or []
+            if r.get("error") and not r.get("pending")
+        ]
         body["error"] = "全部刷新失敗：" + ("；".join(errs[:3]) or "未知錯誤")
     return body
 
@@ -436,7 +453,7 @@ def api_refresh_one(code: str) -> Any:
         log.exception("refresh one failed")
         return _err(f"刷新失敗：{exc}", 500)
     one = (res.get("results") or [{}])[0]
-    if not one.get("ok"):
+    if not one.get("ok") and not one.get("pending"):
         return JSONResponse(
             {
                 "ok": False,
@@ -449,6 +466,7 @@ def api_refresh_one(code: str) -> Any:
         )
     return {
         "ok": True,
+        "pending": bool(one.get("pending")),
         "code": hk,
         "result": one,
         "results": res.get("results") or [],
@@ -474,36 +492,74 @@ def api_export() -> Any:
 
 
 # ==========================================================================
-# 本機自動刷新（每個交易日 17:30 HKT 後一次）
+# 本機自動刷新（補跑式：對照最新完成交易日，任何時間開機都會補回最新）
 # ==========================================================================
-def _auto_refresh_loop(stop_event: threading.Event) -> None:
-    while not stop_event.wait(45):
-        try:
-            if not AUTO_REFRESH_ENABLED:
-                continue
-            now = datetime.now(HKT)
-            if now.weekday() >= 5:
-                continue
-            if now.hour * 60 + now.minute < AUTO_REFRESH_HOUR * 60 + AUTO_REFRESH_MINUTE:
-                continue
-            today = now.strftime("%Y-%m-%d")
-            state: dict[str, Any] = {}
-            if STATE_JSON.exists():
-                try:
-                    state = json.loads(STATE_JSON.read_text(encoding="utf-8"))
-                except Exception:
-                    state = {}
-            if state.get("last_run_date") == today:
-                continue
-            if not store.read_watchlist():
-                continue
-            import daily_job
+def _read_state_file() -> dict[str, Any]:
+    if not STATE_JSON.exists():
+        return {}
+    try:
+        raw = json.loads(STATE_JSON.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
 
-            log.info("自動刷新開始（%s）", today)
-            args = daily_job.build_parser().parse_args([])
-            daily_job.run(args)
+
+def _auto_refresh_loop(stop_event: threading.Event) -> None:
+    """每 30 秒檢查一次：
+    - 騰訊 00700 日線的最新已完成交易日 > state.last_completed_trade_date，或
+    - watchlist 有加減（與 state.last_watchlist 不同），或
+    - 上次有股票刷新失敗（15 分鐘後重試）
+    就會自動執行 daily_job（刷新＋計算＋匯出 docs/）。即使錯過 17:30、当时未開機、
+    或隔日才開機，下一個檢查週期都會補跑；週末／假日因交易日未變不會重複刷新。
+    """
+    last_attempt_ts = 0.0
+    last_attempt_date = ""
+    log.info(
+        "本機自動刷新已啟用（補跑式；每 %ss 檢查，失敗後 %s 分鐘重試）", AUTO_REFRESH_CHECK_SEC, AUTO_REFRESH_RETRY_MIN
+    )
+    while not stop_event.is_set():
+        try:
+            if AUTO_REFRESH_ENABLED:
+                now = datetime.now(HKT)
+                watch = store.read_watchlist()
+                if watch:
+                    state = _read_state_file()
+                    latest = fd.latest_completed_trade_date(ttl_sec=300)
+                    state_done = str(state.get("last_completed_trade_date") or "")
+                    state_codes = sorted(str(c).upper() for c in (state.get("last_watchlist") or []))
+                    watch_codes = sorted(str(c).upper() for c in watch)
+                    lr = state.get("last_refresh") or {}
+                    try:
+                        failed = int(lr.get("failed") or 0)
+                    except Exception:  # noqa: BLE001
+                        failed = 0
+                    needs = (
+                        (not state_done)
+                        or state_done < latest
+                        or state_codes != watch_codes
+                        or failed > 0
+                    )
+                    today_key = now.strftime("%Y-%m-%d")
+                    retry_ok = today_key != last_attempt_date or (time.time() - last_attempt_ts) >= (AUTO_REFRESH_RETRY_MIN * 60)
+                    if needs and retry_ok:
+                        last_attempt_ts = time.time()
+                        last_attempt_date = today_key
+                        import daily_job
+
+                        log.info(
+                            "自動刷新開始（最新完成交易日 %s；上次 %s；watchlist %d 隻；上次失敗 %d）",
+                            latest, state_done or "—", len(watch), failed,
+                        )
+                        args = daily_job.build_parser().parse_args([])
+                        with _lock:
+                            rc = daily_job.run(args)
+                        if rc == 0:
+                            log.info("自動刷新完成（最新完成交易日 %s）", latest)
+                        else:
+                            log.warning("自動刷新退出碼 %s，稍後會重試", rc)
         except Exception:  # noqa: BLE001
             log.exception("自動刷新失敗")
+        stop_event.wait(AUTO_REFRESH_CHECK_SEC)
 
 
 def main() -> None:

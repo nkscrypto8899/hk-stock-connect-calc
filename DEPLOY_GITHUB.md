@@ -11,8 +11,9 @@
 ## 0. 整體流程
 
 ```
-GitHub Actions（cron 09:20 UTC / 17:20 HKT，週一至五）
-  └─ python -X utf8 backend/daily_job.py
+GitHub Actions（週一至五收市後 5 次 cron：HKT 17:20 / 18:20 / 19:20 / 20:20 / 21:20；或 workflow_dispatch／repository_dispatch）
+  └─ python -X utf8 backend/daily_job.py [--skip-if-fresh]
+       - --skip-if-fresh：今日已成功更新到最新完成交易日就即刻略過（只限排程／dispatch；手動 Run workflow 一定完整執行）
        1. 騰訊免費快照：名稱、總股數、流通股數、每手
        2. 騰訊未復權日線（主：newfqkline；備援：web kline／東財），剔除未完成 K 線
        3. 寫 data/cache/HK_xxxxx.csv（18 欄）、data/snapshots.json
@@ -111,7 +112,17 @@ gh run view --log-failed
 
 Workflow 會在以下情況自動執行：
 
-- 週一至五 09:20 UTC（17:20 HKT，收市後）。GitHub 免費 cron 可能延遲，如見未更新可手動 Run workflow。
+- 週一至五收市後 5 次：UTC `09:20 / 10:20 / 11:20 / 12:20 / 13:20`（HKT 17:20 / 18:20 / 19:20 / 20:20 / 21:20）。GitHub 免費 cron 只屬 best-effort，可能延遲數小時甚至漏跑（2026-12-28 當日 17:20 排程完全冇觸發，Pages 停留在 12-26 的 12-24 數據）。多重排程＋`--skip-if-fresh` 讓早段失敗時後段自動補上，成功後其餘排程快速略過（不重複 commit／通知）。
+- **外部後備觸發（可選）**：workflow 亦接受 `repository_dispatch`（`event_type=daily`）。可用 cron-job.org 等外部 cron 定時呼叫，作 GitHub cron 漏跑時的後備：
+
+```powershell
+curl.exe -X POST "https://api.github.com/repos/nkscrypto8899/hk-stock-connect-calc/dispatches" `
+  -H "Authorization: Bearer <你的 GitHub Token>" `
+  -H "Accept: application/vnd.github+json" `
+  -d '{\"event_type\":\"daily\"}'
+```
+
+  Token 需要 `Contents: Read and write`（classic：`repo`）。此呼叫唔會覆蓋 watchlist，只會叫 Actions 執行 `daily.yml`；如當日已更新，`--skip-if-fresh` 會令它快速略過。
 - `workflow_dispatch` 手動觸發。
 
 Commit 由 `github-actions[bot]` 進行，訊息格式 `chore(daily): 入通價更新 YYYY-MM-DD`。
@@ -221,6 +232,9 @@ git add docs frontend && git commit -m "feat: update dashboard UI" && git push
 | Actions 失敗：`pip install` | 檢查 `requirements.txt`；workflow 用 Python 3.12 |
 | Actions 顯示部分股票失敗 | `daily_job` 以 0 退出並保留舊快取，Dashboard 標「⏳ 快取未更新」；稍後手動 `gh workflow run daily.yml` 重試 |
 | 全部刷新失敗且無任何日線 | `daily_job` 退出碼 2、workflow 失敗；檢查騰訊網絡／API 欄位變動，或先 `skip_refresh=true` 用舊快取匯出 |
+| GitHub 版某日冇更新（Pages 停留前幾日） | 先睇 repo **Actions** 有冇當日 `schedule` 執行；GitHub 免費 cron 可能延遲或漏跑（2026-12-28 就 0 次 schedule run）。2026-12-29 起已改 5 次排程＋`--skip-if-fresh`；如仍見未更新，到 Actions 手動 **Run workflow**，或設定外部 cron 用 `repository_dispatch`。Dashboard 資料落後時資訊列會顯示 `🚨 資料未更新：應有 … 收市數據，但頁面只到 …` |
+| 新加入股票顯示 `⏳ 新上市（未有日線）`／`⏳ 新上市` | 正常：騰訊報價 `[40]='U'` 代表已招股但未開始交易，暫時未有日線，不計入數據異常；正式上市有成交後，下次刷新／Actions 會自動下載日線並計算，無需重新加入 |
+| 本機錯過 17:30／當時未開機 | `start.bat` 的本機自動刷新已改為**補跑式**：開機後每 30 秒檢查騰訊 00700 的最新完成交易日，如落後就自動刷新＋匯出（週末／假日不會重複）；詳見 `/api/health` 的 `auto_refresh.mode = catch-up` |
 | 靜態版看不到資料 | 打開 browser console 看 `data/site.js` 是否 404；`docs/index.html` 必須有 `window.__RT_STATIC__ = true` 及 `<script src="data/site.js">`；可 local 用 `start` 或雙擊 `docs/index.html`（site.js 經 file:// 亦可）測試 |
 | 想改回 QFQ 數據 | 本版刻意用 raw 價；如需 QFQ 可自行在 `free_data.py` 改用騰訊 `qfq` 端點（`newfqkline` 已是 raw，需另接），並在 README 說明差異 |
 | 本機 8765 埠被佔用 | `python backend\app.py --port 9000`；或 `stop.bat` 停止舊程序 |
