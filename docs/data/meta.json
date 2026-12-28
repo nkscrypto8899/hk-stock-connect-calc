@@ -2,8 +2,8 @@
  "ok": true,
  "static": true,
  "site_title": "入通價 · 目標流通市值計算工具",
- "generated_at": "2026-12-29T00:41:30+08:00",
- "generated_at_hkt": "2026-12-29 00:41 HKT",
+ "generated_at": "2026-12-29T01:06:54+08:00",
+ "generated_at_hkt": "2026-12-29 01:06 HKT",
  "expected_last_date": "2026-12-28",
  "latest_completed_trade_date": "2026-12-28",
  "config": {
@@ -14,11 +14,11 @@
   "default_days": 365
  },
  "summary": {
-  "total": 14,
+  "total": 12,
   "reached": 3,
   "near": 0,
   "far": 5,
-  "pending": 6,
+  "pending": 4,
   "error": 0,
   "stale": 0,
   "latestLastDate": "2026-12-28"
@@ -33,7 +33,7 @@
     "firstDate": "2023-09-27",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -56,7 +56,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -69,7 +69,7 @@
     "firstDate": "2026-07-09",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -92,7 +92,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -105,7 +105,7 @@
     "firstDate": "2025-12-19",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -128,7 +128,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -141,7 +141,7 @@
     "firstDate": "2023-09-27",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -164,7 +164,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -177,7 +177,7 @@
     "firstDate": "2026-12-08",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -200,7 +200,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -213,7 +213,7 @@
     "firstDate": "2026-11-12",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -236,7 +236,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -249,7 +249,7 @@
     "firstDate": "2026-12-04",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -272,7 +272,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -285,7 +285,7 @@
     "firstDate": "2026-11-09",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -308,7 +308,7 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": false
   },
@@ -344,7 +344,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": true
   },
@@ -380,79 +380,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
-   },
-   "pendingListing": true
-  },
-  {
-   "code": "HK.03257",
-   "displayCode": "03257",
-   "name": "精实测控",
-   "stats": {
-    "rows": 0,
-    "firstDate": "",
-    "lastDate": "",
-    "source": "",
-    "fetchedAt": "",
-    "stale": false,
-    "expectedLastDate": "2026-12-28",
-    "error": "",
-    "usedFutuCache": false,
-    "pendingListing": true,
-    "pendingListingText": "新上市／未開始交易（未有日線）"
-   },
-   "live": {
-    "lastPrice": 0.0,
-    "prevClose": 0.0,
-    "changePct": 0.0,
-    "quoteTime": "2026/12/28 09:00:00",
-    "turnover": 0.0,
-    "marketCap": 0.0,
-    "floatMarketCap": 0.0,
-    "totalShares": 83625000.0,
-    "hShares": 83625000.0,
-    "lotSize": 0,
-    "currency": "HKD",
-    "listingStatus": "U",
-    "prelisted": true,
-    "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
-   },
-   "pendingListing": true
-  },
-  {
-   "code": "HK.03671",
-   "displayCode": "03671",
-   "name": "优艾智合机器人",
-   "stats": {
-    "rows": 0,
-    "firstDate": "",
-    "lastDate": "",
-    "source": "",
-    "fetchedAt": "",
-    "stale": false,
-    "expectedLastDate": "2026-12-28",
-    "error": "",
-    "usedFutuCache": false,
-    "pendingListing": true,
-    "pendingListingText": "新上市／未開始交易（未有日線）"
-   },
-   "live": {
-    "lastPrice": 0.0,
-    "prevClose": 0.0,
-    "changePct": 0.0,
-    "quoteTime": "2026/12/28 09:00:00",
-    "turnover": 0.0,
-    "marketCap": 0.0,
-    "floatMarketCap": 0.0,
-    "totalShares": 243804260.0,
-    "hShares": 243804260.0,
-    "lotSize": 0,
-    "currency": "HKD",
-    "listingStatus": "U",
-    "prelisted": true,
-    "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": true
   },
@@ -488,7 +416,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": true
   },
@@ -524,7 +452,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "pendingListing": true
   }
@@ -566,7 +494,7 @@
    "liveChangePct": -1.74,
    "quoteTime": "2026/12/28 16:08:10",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 14,
    "live": {
     "lastPrice": 316.0,
@@ -583,14 +511,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 14,
     "firstDate": "2026-12-08",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -635,7 +563,7 @@
    "liveChangePct": -5.02,
    "quoteTime": "2026/12/28 16:08:11",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 35,
    "live": {
     "lastPrice": 24.24,
@@ -652,14 +580,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 35,
     "firstDate": "2026-11-09",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -704,7 +632,7 @@
    "liveChangePct": -4.76,
    "quoteTime": "2026/12/28 16:08:10",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 32,
    "live": {
     "lastPrice": 38.0,
@@ -721,14 +649,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 32,
     "firstDate": "2026-11-12",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -773,7 +701,7 @@
    "liveChangePct": -1.09,
    "quoteTime": "2026/12/28 16:08:10",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 251,
    "live": {
     "lastPrice": 19.12,
@@ -790,14 +718,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 251,
     "firstDate": "2025-12-19",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -842,7 +770,7 @@
    "liveChangePct": -0.83,
    "quoteTime": "2026/12/28 16:08:10",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 16,
    "live": {
     "lastPrice": 11.9,
@@ -859,14 +787,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 16,
     "firstDate": "2026-12-04",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -911,7 +839,7 @@
    "liveChangePct": -0.22,
    "quoteTime": "2026/12/28 16:08:09",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 120,
    "live": {
     "lastPrice": 133.7,
@@ -928,14 +856,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 120,
     "firstDate": "2026-07-09",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -980,7 +908,7 @@
    "liveChangePct": -12.21,
    "quoteTime": "2026/12/28 16:08:10",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 800,
    "live": {
     "lastPrice": 2.085,
@@ -997,14 +925,14 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 800,
     "firstDate": "2023-09-27",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
@@ -1049,7 +977,7 @@
    "liveChangePct": -1.26,
    "quoteTime": "2026/12/28 16:08:10",
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "cacheRows": 800,
    "live": {
     "lastPrice": 8.21,
@@ -1066,158 +994,20 @@
     "listingStatus": "",
     "prelisted": false,
     "suspension": false,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 800,
     "firstDate": "2023-09-27",
     "lastDate": "2026-12-28",
     "source": "tencent_raw",
-    "fetchedAt": "2026-12-29T00:41:25+08:00",
+    "fetchedAt": "2026-12-29T01:06:49+08:00",
     "stale": false,
     "expectedLastDate": "2026-12-28",
     "error": "",
     "usedFutuCache": false,
     "pendingListing": false,
     "pendingListingText": ""
-   }
-  },
-  {
-   "N": 0,
-   "lastDate": "",
-   "latestClose": 0.0,
-   "avgClose": 0.0,
-   "avgCircMcapYi": 0.0,
-   "circMcapYi": 0.0,
-   "avgTurnover": 0.0,
-   "avgMcapYi": 0.0,
-   "issuedShares": 0,
-   "outstandingShares": 0,
-   "issuedYi": 0.0,
-   "outstandingYi": 0.0,
-   "R": 0,
-   "requiredFutCirc": 0.0,
-   "requiredPrice": 0.0,
-   "premiumPct": 0.0,
-   "high": 0.0,
-   "low": 0.0,
-   "firstDate": "",
-   "startDate": "2026-07-01",
-   "targetDate": "2026-12-31",
-   "targetCirc": 93.0,
-   "nextDate": "",
-   "dataError": "新上市／未開始交易（未有日線）",
-   "code": "HK.03257",
-   "displayCode": "03257",
-   "name": "精实测控",
-   "status": "pending",
-   "statusLabel": "⏳ 新上市",
-   "pendingListing": true,
-   "stale": false,
-   "livePrice": 0.0,
-   "liveChangePct": 0.0,
-   "quoteTime": "2026/12/28 09:00:00",
-   "source": "",
-   "fetchedAt": "",
-   "cacheRows": 0,
-   "live": {
-    "lastPrice": 0.0,
-    "prevClose": 0.0,
-    "changePct": 0.0,
-    "quoteTime": "2026/12/28 09:00:00",
-    "turnover": 0.0,
-    "marketCap": 0.0,
-    "floatMarketCap": 0.0,
-    "totalShares": 83625000.0,
-    "hShares": 83625000.0,
-    "lotSize": 0,
-    "currency": "HKD",
-    "listingStatus": "U",
-    "prelisted": true,
-    "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
-   },
-   "stats": {
-    "rows": 0,
-    "firstDate": "",
-    "lastDate": "",
-    "source": "",
-    "fetchedAt": "",
-    "stale": false,
-    "expectedLastDate": "2026-12-28",
-    "error": "",
-    "usedFutuCache": false,
-    "pendingListing": true,
-    "pendingListingText": "新上市／未開始交易（未有日線）"
-   }
-  },
-  {
-   "N": 0,
-   "lastDate": "",
-   "latestClose": 0.0,
-   "avgClose": 0.0,
-   "avgCircMcapYi": 0.0,
-   "circMcapYi": 0.0,
-   "avgTurnover": 0.0,
-   "avgMcapYi": 0.0,
-   "issuedShares": 0,
-   "outstandingShares": 0,
-   "issuedYi": 0.0,
-   "outstandingYi": 0.0,
-   "R": 0,
-   "requiredFutCirc": 0.0,
-   "requiredPrice": 0.0,
-   "premiumPct": 0.0,
-   "high": 0.0,
-   "low": 0.0,
-   "firstDate": "",
-   "startDate": "2026-07-01",
-   "targetDate": "2026-12-31",
-   "targetCirc": 93.0,
-   "nextDate": "",
-   "dataError": "新上市／未開始交易（未有日線）",
-   "code": "HK.03671",
-   "displayCode": "03671",
-   "name": "优艾智合机器人",
-   "status": "pending",
-   "statusLabel": "⏳ 新上市",
-   "pendingListing": true,
-   "stale": false,
-   "livePrice": 0.0,
-   "liveChangePct": 0.0,
-   "quoteTime": "2026/12/28 09:00:00",
-   "source": "",
-   "fetchedAt": "",
-   "cacheRows": 0,
-   "live": {
-    "lastPrice": 0.0,
-    "prevClose": 0.0,
-    "changePct": 0.0,
-    "quoteTime": "2026/12/28 09:00:00",
-    "turnover": 0.0,
-    "marketCap": 0.0,
-    "floatMarketCap": 0.0,
-    "totalShares": 243804260.0,
-    "hShares": 243804260.0,
-    "lotSize": 0,
-    "currency": "HKD",
-    "listingStatus": "U",
-    "prelisted": true,
-    "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
-   },
-   "stats": {
-    "rows": 0,
-    "firstDate": "",
-    "lastDate": "",
-    "source": "",
-    "fetchedAt": "",
-    "stale": false,
-    "expectedLastDate": "2026-12-28",
-    "error": "",
-    "usedFutuCache": false,
-    "pendingListing": true,
-    "pendingListingText": "新上市／未開始交易（未有日線）"
    }
   },
   {
@@ -1273,7 +1063,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 0,
@@ -1342,7 +1132,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 0,
@@ -1411,7 +1201,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 0,
@@ -1480,7 +1270,7 @@
     "listingStatus": "U",
     "prelisted": true,
     "suspension": true,
-    "fetchedAt": "2026-12-29T00:41:25+08:00"
+    "fetchedAt": "2026-12-29T01:06:49+08:00"
    },
    "stats": {
     "rows": 0,
@@ -1512,7 +1302,7 @@
    "filename": "HK_01851.csv",
    "rows": 800,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_01851.json"
   },
   {
@@ -1522,7 +1312,7 @@
    "filename": "HK_01770.csv",
    "rows": 120,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_01770.json"
   },
   {
@@ -1532,7 +1322,7 @@
    "filename": "HK_02546.csv",
    "rows": 251,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_02546.json"
   },
   {
@@ -1542,7 +1332,7 @@
    "filename": "HK_00400.csv",
    "rows": 800,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_00400.json"
   },
   {
@@ -1552,7 +1342,7 @@
    "filename": "HK_00977.csv",
    "rows": 14,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_00977.json"
   },
   {
@@ -1562,7 +1352,7 @@
    "filename": "HK_02065.csv",
    "rows": 32,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_02065.json"
   },
   {
@@ -1572,7 +1362,7 @@
    "filename": "HK_03275.csv",
    "rows": 16,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_03275.json"
   },
   {
@@ -1582,7 +1372,7 @@
    "filename": "HK_09621.csv",
    "rows": 35,
    "source": "tencent_raw",
-   "fetchedAt": "2026-12-29T00:41:25+08:00",
+   "fetchedAt": "2026-12-29T01:06:49+08:00",
    "url": "data/kline/HK_09621.json"
   },
   {
@@ -1604,26 +1394,6 @@
    "source": "",
    "fetchedAt": "",
    "url": "data/kline/HK_09875.json"
-  },
-  {
-   "code": "HK.03257",
-   "displayCode": "03257",
-   "name": "精实测控",
-   "filename": "HK_03257.csv",
-   "rows": 0,
-   "source": "",
-   "fetchedAt": "",
-   "url": "data/kline/HK_03257.json"
-  },
-  {
-   "code": "HK.03671",
-   "displayCode": "03671",
-   "name": "优艾智合机器人",
-   "filename": "HK_03671.csv",
-   "rows": 0,
-   "source": "",
-   "fetchedAt": "",
-   "url": "data/kline/HK_03671.json"
   },
   {
    "code": "HK.06155",
