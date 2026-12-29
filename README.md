@@ -161,7 +161,7 @@ hk-stock-connect-calc/
 ### 手動啟動
 
 ```powershell
-cd "C:\Users\Admin\Desktop\股票研究\入通價\hk-stock-connect-calc"
+# 在專案資料夾（本機工作目錄）執行
 python -m pip install -r requirements.txt
 python -X utf8 backend\app.py                 # http://127.0.0.1:8765/（自動開瀏覽器）
 python -X utf8 backend\app.py --no-browser --no-scheduler   # 不自動開瀏覽器、停用自動刷新
@@ -299,7 +299,7 @@ Workflow：`.github/workflows/daily.yml`（`HK Stock Connect Calc Daily`）
 ## 9. 測試
 
 ```powershell
-cd "C:\Users\Admin\Desktop\股票研究\入通價\hk-stock-connect-calc"
+# 在專案資料夾（本機工作目錄）執行
 python -X utf8 -m unittest discover -s backend/tests -v
 ```
 

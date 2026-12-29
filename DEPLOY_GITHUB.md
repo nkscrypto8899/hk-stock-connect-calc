@@ -36,7 +36,7 @@ GitHub Pages（main 分支 /docs）
 ## 1. 首次建立 repo 並 push
 
 ```powershell
-cd "C:\Users\Admin\Desktop\股票研究\入通價\hk-stock-connect-calc"
+# 在專案資料夾（本機工作目錄）執行
 
 # 確認 repo 未存在
 gh repo view nkscrypto8899/hk-stock-connect-calc
