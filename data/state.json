@@ -1,6 +1,6 @@
 {
- "last_run_at": "2026-12-30T15:10:21+08:00",
- "last_run_hkt": "2026-12-30 15:10 HKT",
+ "last_run_at": "2026-12-30T15:13:47+08:00",
+ "last_run_hkt": "2026-12-30 15:13 HKT",
  "last_run_date": "2026-12-30",
  "last_completed_trade_date": "2026-12-29",
  "last_watchlist": [
@@ -14,12 +14,13 @@
   "HK.03917",
   "HK.06155",
   "HK.06678",
+  "HK.09615",
   "HK.09621",
   "HK.09875"
  ],
  "last_summary": {
-  "total": 12,
-  "reached": 4,
+  "total": 13,
+  "reached": 5,
   "near": 0,
   "far": 6,
   "pending": 0,
@@ -28,9 +29,9 @@
   "latestLastDate": "2026-12-29"
  },
  "last_refresh": {
-  "at": "2026-12-30T15:10:15+08:00",
-  "total": 12,
-  "success": 10,
+  "at": "2026-12-30T15:13:41+08:00",
+  "total": 13,
+  "success": 11,
   "pending": 0,
   "failed": 2,
   "history_start": "2024-12-30",
@@ -47,9 +48,9 @@
   ]
  },
  "last_export": {
-  "at": "2026-12-30T15:10:21+08:00",
-  "stocks": 12,
-  "rows": 2076,
+  "at": "2026-12-30T15:13:47+08:00",
+  "stocks": 13,
+  "rows": 2159,
   "docs_dir": "docs"
  },
  "notify": {}
