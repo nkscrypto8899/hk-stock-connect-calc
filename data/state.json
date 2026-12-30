@@ -1,8 +1,8 @@
 {
- "last_run_at": "2026-12-30T15:13:47+08:00",
- "last_run_hkt": "2026-12-30 15:13 HKT",
- "last_run_date": "2026-12-30",
- "last_completed_trade_date": "2026-12-29",
+ "last_run_at": "2026-12-31T01:04:12+08:00",
+ "last_run_hkt": "2026-12-31 01:04 HKT",
+ "last_run_date": "2026-12-31",
+ "last_completed_trade_date": "2026-12-30",
  "last_watchlist": [
   "HK.00400",
   "HK.00977",
@@ -20,37 +20,28 @@
  ],
  "last_summary": {
   "total": 13,
-  "reached": 5,
+  "reached": 7,
   "near": 0,
   "far": 6,
   "pending": 0,
-  "error": 2,
+  "error": 0,
   "stale": 0,
-  "latestLastDate": "2026-12-29"
+  "latestLastDate": "2026-12-30"
  },
  "last_refresh": {
-  "at": "2026-12-30T15:13:41+08:00",
+  "at": "2026-12-31T01:04:04+08:00",
   "total": 13,
-  "success": 11,
+  "success": 13,
   "pending": 0,
-  "failed": 2,
-  "history_start": "2024-12-30",
+  "failed": 0,
+  "history_start": "2024-12-31",
   "pending_codes": [],
-  "errors": [
-   {
-    "code": "HK.06155",
-    "error": "過濾未完成 K 線後沒有日線資料"
-   },
-   {
-    "code": "HK.06678",
-    "error": "過濾未完成 K 線後沒有日線資料"
-   }
-  ]
+  "errors": []
  },
  "last_export": {
-  "at": "2026-12-30T15:13:47+08:00",
+  "at": "2026-12-31T01:04:12+08:00",
   "stocks": 13,
-  "rows": 2159,
+  "rows": 2170,
   "docs_dir": "docs"
  },
  "notify": {}
