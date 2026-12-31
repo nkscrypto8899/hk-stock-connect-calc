@@ -16,7 +16,7 @@ R  = NETWORKDAYS.INTL(最後交易日 + 1, 目標日, 周末, 假日表)
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
 
 import pandas as pd
@@ -24,6 +24,8 @@ import pandas as pd
 YI = 100_000_000.0
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 NEAR_PREMIUM_PCT = 50.0
+MONTHLY_TURNOVER_THRESHOLD_PCT = 0.05
+HKT = timezone(timedelta(hours=8))
 
 
 def parse_holidays(value: Any) -> set[str]:
@@ -112,6 +114,68 @@ def normalize_rows(rows: Any) -> list[dict[str, Any]]:
     for r in out:
         by_date[r["date"]] = r
     return [by_date[d] for d in sorted(by_date)]
+
+
+def calc_monthly_turnover(
+    rows: Any,
+    expected_last_date: str | None = None,
+    threshold_pct: float = MONTHLY_TURNOVER_THRESHOLD_PCT,
+    today_hkt: str | None = None,
+) -> dict[str, Any]:
+    """計每月平均換手率。
+
+    每日換手率(%) = volume ÷ outstanding_shares × 100
+    月平均 = 該月每日換手率算術平均（volume=0 的日子計 0%，照計入平均）
+    完全冇日線 row 的月份略過；最新月份截至 expected_last_date，若該月未完結標 incomplete。
+    達標標準：月平均 > threshold_pct（嚴格大於，用未四捨五入原始值比較）。
+    """
+    all_rows = normalize_rows(rows)
+    exp = str(expected_last_date or "")[:10]
+    if not DATE_RE.match(exp):
+        exp = all_rows[-1]["date"] if all_rows else ""
+    filtered = [r for r in all_rows if r["date"] <= exp] if exp else all_rows
+    out: dict[str, Any] = {
+        "thresholdPct": float(threshold_pct),
+        "latest": None,
+        "months": [],
+    }
+    if not filtered:
+        return out
+
+    fallback_shares = 0.0
+    for r in reversed(filtered):
+        if r["outstanding_shares"] > 0:
+            fallback_shares = float(r["outstanding_shares"])
+            break
+
+    groups: dict[str, list[float]] = {}
+    for r in filtered:
+        shares = float(r["outstanding_shares"]) if r["outstanding_shares"] > 0 else fallback_shares
+        daily_pct = (float(r["volume"]) / shares * 100.0) if shares > 0 else 0.0
+        groups.setdefault(r["date"][:7], []).append(daily_pct)
+
+    today_month = str(today_hkt or datetime.now(HKT).strftime("%Y-%m-%d"))[:7]
+    expected_month = exp[:7]
+    months: list[dict[str, Any]] = []
+    for month in sorted(groups.keys(), reverse=True):
+        vals = groups[month]
+        avg = sum(vals) / len(vals)
+        # round 到 10 位小數避免浮點誤差令「剛好 0.05%」誤判為大於 0.05%
+        months.append(
+            {
+                "month": month,
+                "avgTurnoverPct": avg,
+                "tradingDays": len(vals),
+                "qualified": bool(round(avg, 10) > threshold_pct),
+                "incomplete": bool(month == expected_month and expected_month == today_month),
+            }
+        )
+    out["months"] = months
+    if months:
+        latest = dict(months[0])
+        latest["asOfDate"] = exp
+        out["latest"] = latest
+    return out
 
 
 def classify(premium_pct: Any, data_error: str | None = None) -> str:

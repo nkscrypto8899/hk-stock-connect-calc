@@ -620,6 +620,10 @@ class TestExportStatic(unittest.TestCase):
         self.assertEqual(len(site["stocks"][0]["rows"]), 3)
         self.assertEqual(len(site["stocks"][0]["rows"][0]), len(fd.KLINE_FIELDS))
         self.assertEqual(site["stocks"][0]["filename"], "HK_00700.csv")
+        monthly = site["results"][0]["monthlyTurnover"]
+        self.assertEqual(monthly["latest"]["month"], "2026-12")
+        self.assertIn("monthlyQualified", site["summary"])
+        self.assertIn("monthlyNotQualified", site["summary"])
 
         docs = _TMP / "docs_test" / "out"
         info = export_static.write_static(site, docs_dir=docs)
@@ -675,6 +679,58 @@ class TestExportStatic(unittest.TestCase):
         plain = export_static.render_index_html("<html><body><h1>Hi</h1></body></html>", frontend_dir=fdir)
         self.assertIn("window.__RT_STATIC__ = true", plain)
         self.assertIn("<h1>Hi</h1>", plain)
+
+
+class TestMonthlyTurnover(unittest.TestCase):
+    @staticmethod
+    def _rows():
+        # 流通股數 100000：volume 50 -> 0.05%；volume 0 -> 0%；volume 100 -> 0.1%
+        return [
+            {"date": "2026-11-02", "close": 1.0, "volume": 50, "outstanding_shares": 100000},
+            {"date": "2026-11-03", "close": 1.0, "volume": 0, "outstanding_shares": 100000},
+            {"date": "2026-11-04", "close": 1.0, "volume": 100, "outstanding_shares": 100000},
+            {"date": "2026-12-01", "close": 1.0, "volume": 60, "outstanding_shares": 100000},
+            {"date": "2026-12-30", "close": 1.0, "volume": 60, "outstanding_shares": 100000},
+            # 最後完成交易日之後的 row 唔應計入
+            {"date": "2026-12-31", "close": 1.0, "volume": 100000, "outstanding_shares": 100000},
+        ]
+
+    def test_arithmetic_mean_and_strict_threshold(self) -> None:
+        res = calc_mod.calc_monthly_turnover(self._rows(), expected_last_date="2026-12-30", today_hkt="2026-12-31")
+        self.assertEqual(res["thresholdPct"], 0.05)
+        months = {m["month"]: m for m in res["months"]}
+        # Nov: (0.05 + 0 + 0.1) / 3 = 0.05 → 嚴格大於 0.05 才算達標，所以呢個月唔達標
+        self.assertAlmostEqual(months["2026-11"]["avgTurnoverPct"], 0.05)
+        self.assertEqual(months["2026-11"]["tradingDays"], 3)
+        self.assertFalse(months["2026-11"]["qualified"])
+        # Dec: 只計到 2026-12-30 → (0.06 + 0.06) / 2 = 0.06
+        self.assertAlmostEqual(months["2026-12"]["avgTurnoverPct"], 0.06)
+        self.assertEqual(months["2026-12"]["tradingDays"], 2)
+        self.assertTrue(months["2026-12"]["qualified"])
+        self.assertTrue(months["2026-12"]["incomplete"])
+        self.assertEqual(res["latest"]["month"], "2026-12")
+        self.assertEqual(res["latest"]["asOfDate"], "2026-12-30")
+        self.assertEqual([m["month"] for m in res["months"]], ["2026-12", "2026-11"])
+
+    def test_empty_month_skipped_and_no_rows(self) -> None:
+        rows = [
+            {"date": "2026-10-02", "close": 1.0, "volume": 50, "outstanding_shares": 100000},
+            {"date": "2026-12-01", "close": 1.0, "volume": 50, "outstanding_shares": 100000},
+        ]
+        res = calc_mod.calc_monthly_turnover(rows, expected_last_date="2026-12-01", today_hkt="2027-01-05")
+        self.assertEqual([m["month"] for m in res["months"]], ["2026-12", "2026-10"])
+        self.assertFalse(res["months"][0]["incomplete"])
+        empty = calc_mod.calc_monthly_turnover([], expected_last_date="2026-12-30")
+        self.assertIsNone(empty["latest"])
+        self.assertEqual(empty["months"], [])
+
+    def test_missing_outstanding_falls_back_to_latest_shares(self) -> None:
+        rows = [
+            {"date": "2026-11-02", "close": 1.0, "volume": 50, "outstanding_shares": 0},
+            {"date": "2026-11-03", "close": 1.0, "volume": 50, "outstanding_shares": 100000},
+        ]
+        res = calc_mod.calc_monthly_turnover(rows, expected_last_date="2026-11-03", today_hkt="2026-12-01")
+        self.assertAlmostEqual(res["latest"]["avgTurnoverPct"], 0.05)
 
 
 class TestNotify(unittest.TestCase):

@@ -2,8 +2,8 @@
  "ok": true,
  "static": true,
  "site_title": "入通價 · 目標流通市值計算工具",
- "generated_at": "2026-12-31T01:04:12+08:00",
- "generated_at_hkt": "2026-12-31 01:04 HKT",
+ "generated_at": "2026-12-31T12:23:43+08:00",
+ "generated_at_hkt": "2026-12-31 12:23 HKT",
  "expected_last_date": "2026-12-30",
  "latest_completed_trade_date": "2026-12-30",
  "config": {
@@ -21,7 +21,10 @@
   "pending": 0,
   "error": 0,
   "stale": 0,
-  "latestLastDate": "2026-12-30"
+  "latestLastDate": "2026-12-30",
+  "monthlyQualified": 12,
+  "monthlyNotQualified": 1,
+  "monthlyNoData": 0
  },
  "stock_list": [
   {
@@ -519,6 +522,47 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.12549022838434828,
+     "tradingDays": 21,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.12549022838434828,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.06885880333816415,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-10",
+      "avgTurnoverPct": 0.10513177535318914,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-09",
+      "avgTurnoverPct": 0.4827988095994567,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.09615",
    "displayCode": "09615",
    "name": "梅卡曼德机器人",
@@ -588,6 +632,26 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.3025397218500164,
+     "tradingDays": 16,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.3025397218500164,
+      "tradingDays": 16,
+      "qualified": true,
+      "incomplete": true
+     }
+    ]
+   },
    "code": "HK.00977",
    "displayCode": "00977",
    "name": "酷芯",
@@ -657,6 +721,33 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.12979555440865598,
+     "tradingDays": 21,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.12979555440865598,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.37675356320622727,
+      "tradingDays": 16,
+      "qualified": true,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.09621",
    "displayCode": "09621",
    "name": "远信储能",
@@ -726,6 +817,33 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.22754783437577475,
+     "tradingDays": 21,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.22754783437577475,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.5300104321873184,
+      "tradingDays": 13,
+      "qualified": true,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.02065",
    "displayCode": "02065",
    "name": "一微科技",
@@ -795,6 +913,26 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 1.1941803091855976,
+     "tradingDays": 2,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 1.1941803091855976,
+      "tradingDays": 2,
+      "qualified": true,
+      "incomplete": true
+     }
+    ]
+   },
    "code": "HK.09875",
    "displayCode": "09875",
    "name": "瑶芯微",
@@ -864,6 +1002,26 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 4.138430052833937,
+     "tradingDays": 1,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 4.138430052833937,
+      "tradingDays": 1,
+      "qualified": true,
+      "incomplete": true
+     }
+    ]
+   },
    "code": "HK.06678",
    "displayCode": "06678",
    "name": "芯天下",
@@ -933,6 +1091,26 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 4.12598467001612,
+     "tradingDays": 1,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 4.12598467001612,
+      "tradingDays": 1,
+      "qualified": true,
+      "incomplete": true
+     }
+    ]
+   },
    "code": "HK.06155",
    "displayCode": "06155",
    "name": "曦华科技",
@@ -1002,6 +1180,110 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.19413520561217035,
+     "tradingDays": 21,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.19413520561217035,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.22152878145508015,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-10",
+      "avgTurnoverPct": 0.12055369248703399,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-09",
+      "avgTurnoverPct": 0.12193531760313171,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-08",
+      "avgTurnoverPct": 0.1290495829966304,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-07",
+      "avgTurnoverPct": 0.10844330152696821,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-06",
+      "avgTurnoverPct": 0.128037322532295,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-05",
+      "avgTurnoverPct": 0.06777244629946771,
+      "tradingDays": 19,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-04",
+      "avgTurnoverPct": 0.08563923510007879,
+      "tradingDays": 19,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-03",
+      "avgTurnoverPct": 0.10506098218247474,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-02",
+      "avgTurnoverPct": 0.10875044553397306,
+      "tradingDays": 17,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-01",
+      "avgTurnoverPct": 0.17871014420764036,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-12",
+      "avgTurnoverPct": 1.3156975080146893,
+      "tradingDays": 7,
+      "qualified": true,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.02546",
    "displayCode": "02546",
    "name": "智汇矿业",
@@ -1071,6 +1353,26 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 1.7962116219615425,
+     "tradingDays": 2,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 1.7962116219615425,
+      "tradingDays": 2,
+      "qualified": true,
+      "incomplete": true
+     }
+    ]
+   },
    "code": "HK.03917",
    "displayCode": "03917",
    "name": "昆仑新材",
@@ -1140,6 +1442,26 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.7496699810264777,
+     "tradingDays": 18,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.7496699810264777,
+      "tradingDays": 18,
+      "qualified": true,
+      "incomplete": true
+     }
+    ]
+   },
    "code": "HK.03275",
    "displayCode": "03275",
    "name": "微亿智造",
@@ -1209,6 +1531,61 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.03937136437460405,
+     "tradingDays": 21,
+     "qualified": false,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.03937136437460405,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.15199955448156222,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-10",
+      "avgTurnoverPct": 0.03885359552980176,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2026-09",
+      "avgTurnoverPct": 0.06220660229387153,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-08",
+      "avgTurnoverPct": 0.08050047280700959,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-07",
+      "avgTurnoverPct": 0.342185154345432,
+      "tradingDays": 17,
+      "qualified": true,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.01770",
    "displayCode": "01770",
    "name": "东方科脉",
@@ -1278,6 +1655,299 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.18390191011326595,
+     "tradingDays": 21,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.18390191011326595,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.15968883783099985,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-10",
+      "avgTurnoverPct": 0.12938321586917778,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-09",
+      "avgTurnoverPct": 0.3700885050307376,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-08",
+      "avgTurnoverPct": 0.20490584689542646,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-07",
+      "avgTurnoverPct": 0.5219768308900649,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-06",
+      "avgTurnoverPct": 0.84178955028112,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-05",
+      "avgTurnoverPct": 0.6032102487493145,
+      "tradingDays": 19,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-04",
+      "avgTurnoverPct": 0.33874992609597654,
+      "tradingDays": 19,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-03",
+      "avgTurnoverPct": 0.2515979965000563,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-02",
+      "avgTurnoverPct": 0.3204897864003317,
+      "tradingDays": 17,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-01",
+      "avgTurnoverPct": 0.4782537074610578,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-12",
+      "avgTurnoverPct": 0.21668965191118805,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-11",
+      "avgTurnoverPct": 0.434586125497613,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-10",
+      "avgTurnoverPct": 0.4044654920756302,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-09",
+      "avgTurnoverPct": 0.4155899647971167,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-08",
+      "avgTurnoverPct": 0.41586157852423744,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-07",
+      "avgTurnoverPct": 0.3140921398685572,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-06",
+      "avgTurnoverPct": 0.08951471770371201,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-05",
+      "avgTurnoverPct": 0.034322373731207334,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-04",
+      "avgTurnoverPct": 0.040200388121428274,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-03",
+      "avgTurnoverPct": 0.06587407450543963,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-02",
+      "avgTurnoverPct": 0.1241863578283668,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-01",
+      "avgTurnoverPct": 0.03800455515293557,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-12",
+      "avgTurnoverPct": 0.03219071926274127,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-11",
+      "avgTurnoverPct": 0.049186902374060794,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-10",
+      "avgTurnoverPct": 0.11509283368155615,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2024-09",
+      "avgTurnoverPct": 0.022764962203965115,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-08",
+      "avgTurnoverPct": 0.008595203462455372,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-07",
+      "avgTurnoverPct": 0.010444028766521524,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-06",
+      "avgTurnoverPct": 0.010300569231209186,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-05",
+      "avgTurnoverPct": 0.030468778021586995,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-04",
+      "avgTurnoverPct": 0.018816944152450693,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-03",
+      "avgTurnoverPct": 0.013942419026985526,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-02",
+      "avgTurnoverPct": 0.011481709705515028,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-01",
+      "avgTurnoverPct": 0.01296795631121029,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-12",
+      "avgTurnoverPct": 0.013447076239996828,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-11",
+      "avgTurnoverPct": 0.015616283351529935,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-10",
+      "avgTurnoverPct": 0.020541121161894705,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-09",
+      "avgTurnoverPct": 0.002250248654300826,
+      "tradingDays": 1,
+      "qualified": false,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.00400",
    "displayCode": "00400",
    "name": "硬蛋创新",
@@ -1347,6 +2017,299 @@
    "targetCirc": 93.0,
    "nextDate": "2026-12-31",
    "dataError": "",
+   "monthlyTurnover": {
+    "thresholdPct": 0.05,
+    "latest": {
+     "month": "2026-12",
+     "avgTurnoverPct": 0.08558577142857142,
+     "tradingDays": 21,
+     "qualified": true,
+     "incomplete": true,
+     "asOfDate": "2026-12-30"
+    },
+    "months": [
+     {
+      "month": "2026-12",
+      "avgTurnoverPct": 0.08558577142857142,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": true
+     },
+     {
+      "month": "2026-11",
+      "avgTurnoverPct": 0.08009415238095238,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-10",
+      "avgTurnoverPct": 0.16008,
+      "tradingDays": 20,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-09",
+      "avgTurnoverPct": 0.2249818181818182,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-08",
+      "avgTurnoverPct": 0.1649,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-07",
+      "avgTurnoverPct": 0.16375,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-06",
+      "avgTurnoverPct": 0.10647619047619049,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-05",
+      "avgTurnoverPct": 0.1803157894736842,
+      "tradingDays": 19,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-04",
+      "avgTurnoverPct": 0.31629473684210524,
+      "tradingDays": 19,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-03",
+      "avgTurnoverPct": 0.1902,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2026-02",
+      "avgTurnoverPct": 0.006164705882352941,
+      "tradingDays": 17,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2026-01",
+      "avgTurnoverPct": 0.0836952380952381,
+      "tradingDays": 21,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-12",
+      "avgTurnoverPct": 0.028209523809523813,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-11",
+      "avgTurnoverPct": 0.00856,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-10",
+      "avgTurnoverPct": 0.014882000000000001,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-09",
+      "avgTurnoverPct": 0.034327272727272734,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-08",
+      "avgTurnoverPct": 0.0018666666666666666,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-07",
+      "avgTurnoverPct": 0.20143636363636366,
+      "tradingDays": 22,
+      "qualified": true,
+      "incomplete": false
+     },
+     {
+      "month": "2025-06",
+      "avgTurnoverPct": 0.013333333333333332,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-05",
+      "avgTurnoverPct": 0.026940000000000002,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-04",
+      "avgTurnoverPct": 0.008673684210526316,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-03",
+      "avgTurnoverPct": 0.004552380952380953,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-02",
+      "avgTurnoverPct": 0.00146,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2025-01",
+      "avgTurnoverPct": 0.003263157894736842,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-12",
+      "avgTurnoverPct": 0.0007,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-11",
+      "avgTurnoverPct": 0.002838095238095238,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-10",
+      "avgTurnoverPct": 0.006266666666666666,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-09",
+      "avgTurnoverPct": 0.008778947368421053,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-08",
+      "avgTurnoverPct": 0.0012363636363636364,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-07",
+      "avgTurnoverPct": 0.0008545454545454546,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-06",
+      "avgTurnoverPct": 0.001726315789473684,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-05",
+      "avgTurnoverPct": 0.0011238095238095239,
+      "tradingDays": 21,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-04",
+      "avgTurnoverPct": 0.0033,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-03",
+      "avgTurnoverPct": 0.02052,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-02",
+      "avgTurnoverPct": 0.0014105263157894738,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2024-01",
+      "avgTurnoverPct": 0.010836363636363637,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-12",
+      "avgTurnoverPct": 0.012105263157894737,
+      "tradingDays": 19,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-11",
+      "avgTurnoverPct": 0.0013636363636363635,
+      "tradingDays": 22,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-10",
+      "avgTurnoverPct": 0.00216,
+      "tradingDays": 20,
+      "qualified": false,
+      "incomplete": false
+     },
+     {
+      "month": "2023-09",
+      "avgTurnoverPct": 0.0,
+      "tradingDays": 1,
+      "qualified": false,
+      "incomplete": false
+     }
+    ]
+   },
    "code": "HK.01851",
    "displayCode": "01851",
    "name": "银杏教育",

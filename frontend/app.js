@@ -425,12 +425,15 @@ function buildOverviewRows() {
   const header = [
     "代碼", "名稱", "N", "最後交易日", "現價", "總股數", "流通股數", "日均價",
     "日均流通市值(億)", "現有流通市值(億)", "R(天)", "所需未來日均流通市值(億)",
-    "所需未來日均股價", "溢價(%)", "狀態", "目標日期", "目標市值(億)", "資料來源", "快取更新時間",
+    "所需未來日均股價", "溢價(%)", "最新月份", "最新月均換手率(%)", "最新月份交易日數",
+    "最新月份達標", "未完整月份", "狀態", "目標日期", "目標市值(億)", "資料來源", "快取更新時間",
   ];
   const rows = withCalc.map(({ stock, calc }) => {
     const p = effectiveParams(stock.code);
     const st = statusOf(calc);
     const stText = { reached: "已達標", near: "接近", far: "未達標", pending: "新上市（未有日線）" }[st] || st;
+    const mt = calcMonthlyTurnover(stock);
+    const lm = mt.latest;
     return [
       stock.displayCode, stock.name, calc.N, calc.lastDate,
       calc.dataError ? "" : calc.latestClose.toFixed(3),
@@ -442,6 +445,11 @@ function buildOverviewRows() {
       calc.dataError ? "" : calc.requiredFutCirc.toFixed(4),
       calc.dataError ? "" : calc.requiredPrice.toFixed(4),
       calc.dataError ? "" : calc.premiumPct.toFixed(2),
+      lm ? lm.month : "",
+      lm ? lm.avgTurnoverPct.toFixed(4) : "",
+      lm ? lm.tradingDays : "",
+      lm ? (lm.qualified ? "達標" : "未達標") : "",
+      lm ? (lm.incomplete ? "是" : "否") : "",
       calc.dataError ? (st === "pending" ? stText : "數據異常：" + calc.dataError) : stText,
       p.td, p.tc,
 

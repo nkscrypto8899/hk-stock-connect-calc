@@ -344,6 +344,75 @@ function calcStock(stock, targetDate, targetCirc, startDate) {
   });
 }
 
+// ============================================================
+// 月平均換手率
+// 每日換手率(%) = volume ÷ outstanding_shares × 100
+// 月平均 = 該月每日換手率算術平均（volume=0 計 0%，照計入平均）
+// 完全冇日線 row 的月份略過；最新月份截至 expected_last_date；達標 = 嚴格 > 0.05%
+// ============================================================
+const MONTHLY_TURNOVER_THRESHOLD_PCT = 0.05;
+
+function calcMonthlyTurnover(stock, expectedOverride) {
+  const rows = (stock && stock.rows) || [];
+  const out = { thresholdPct: MONTHLY_TURNOVER_THRESHOLD_PCT, latest: null, months: [] };
+  if (!rows.length) return out;
+  const expArg = /^\d{4}-\d{2}-\d{2}$/.test(String(expectedOverride || "")) ? String(expectedOverride).slice(0, 10) : "";
+  const metaExp = String((appMeta && appMeta.expected_last_date) || "");
+  const lastRow = rows[rows.length - 1] || {};
+  const lastRowDate = String(lastRow.time_key || lastRow.date || "").slice(0, 10);
+  const rawExpected = expArg || metaExp || lastRowDate;
+  const expected = /^\d{4}-\d{2}-\d{2}$/.test(rawExpected) ? rawExpected.slice(0, 10) : "";
+
+  let fallbackShares = 0;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const s = num(rows[i].outstanding_shares);
+    if (s > 0) {
+      fallbackShares = s;
+      break;
+    }
+  }
+
+  const groups = new Map();
+  for (const r of rows) {
+    const date = String(r.time_key || r.date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (expected && date > expected) continue;
+    const shares = num(r.outstanding_shares) > 0 ? num(r.outstanding_shares) : fallbackShares;
+    const dailyPct = shares > 0 ? (num(r.volume) / shares) * 100 : 0;
+    const month = date.slice(0, 7);
+    if (!groups.has(month)) groups.set(month, []);
+    groups.get(month).push(dailyPct);
+  }
+  if (!groups.size) return out;
+
+  const hkt = new Date(Date.now() + 8 * 3600 * 1000);
+  const todayMonth = hkt.getUTCFullYear() + "-" + String(hkt.getUTCMonth() + 1).padStart(2, "0");
+  const expectedMonth = expected ? expected.slice(0, 7) : "";
+  const months = Array.from(groups.keys())
+    .sort()
+    .reverse()
+    .map((month) => {
+      const vals = groups.get(month);
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return {
+        month,
+        avgTurnoverPct: avg,
+        tradingDays: vals.length,
+        qualified: Number(avg.toFixed(10)) > MONTHLY_TURNOVER_THRESHOLD_PCT,
+        incomplete: month === expectedMonth && expectedMonth === todayMonth,
+        asOfDate: expected || month + "-01",
+      };
+    });
+  out.months = months;
+  out.latest = Object.assign({}, months[0]);
+  return out;
+}
+
+function monthlyBadgeHtml(latest) {
+  if (!latest) return "";
+  return latest.qualified ? '<span class="pill ok">達標</span>' : '<span class="pill down">未達標</span>';
+}
+
 function statusOf(calc) {
   if (calc.pendingListing && !(calc.rows && calc.rows.length)) return "pending";
   if (calc.dataError) return "error";
@@ -402,6 +471,7 @@ const COL_DEFS = [
   { id: "reqPrice", label: "所需股價", cls: "num" },
   { id: "latestClose", label: "現價", cls: "num" },
   { id: "premium", label: "溢價", cls: "num" },
+  { id: "monthTurnover", label: "最新月均換手率", cls: "num" },
   { id: "status", label: "狀態", cls: "status-icon" },
   { id: "data", label: "數據", cls: "data-cell" },
   { id: "miniChart", label: "走勢圖", cls: "mini-chart-cell" },
@@ -450,6 +520,14 @@ function renderCell(stock, calc, colId) {
     return `<span title="${esc(title)}">${esc(label)}</span>${stale ? ' <span class="pill warn">⏳</span>' : ""}`;
   }
   if (colId === "lastDate") return esc(calc.lastDate || "—");
+  if (colId === "monthTurnover") {
+    const mt = calcMonthlyTurnover(stock);
+    const latest = mt.latest;
+    if (!latest) return "—";
+    const incTxt = latest.incomplete ? " · 未完整月份" : "";
+    const title = `${latest.month} 月平均換手率${incTxt}（截至 ${latest.asOfDate || "—"}，${latest.tradingDays} 個交易日）；門檻 > ${mt.thresholdPct}%；原始值 ${latest.avgTurnoverPct.toFixed(6)}%`;
+    return `<span class="month-turnover-cell" title="${esc(title)}">${latest.avgTurnoverPct.toFixed(3)}% ${monthlyBadgeHtml(latest)}${latest.incomplete ? ' <span class="pill info">未完整</span>' : ""}</span>`;
+  }
   if (calc.dataError) return "—";
   switch (colId) {
     case "N": return calc.N;
@@ -577,6 +655,10 @@ function getSortValue(stock, calc, colId) {
     case "reqPrice": return calc.requiredPrice;
     case "premium":
     case "status": return calc.premiumPct;
+    case "monthTurnover": {
+      const mt = calcMonthlyTurnover(stock);
+      return mt.latest ? mt.latest.avgTurnoverPct : -1;
+    }
     default: return "";
   }
 }
@@ -627,13 +709,20 @@ function renderOverviewBody() {
 }
 
 function summarize(withCalc) {
-  const s = { total: withCalc.length, reached: 0, near: 0, far: 0, pending: 0, error: 0, stale: 0, latestLastDate: "" };
+  const s = {
+    total: withCalc.length, reached: 0, near: 0, far: 0, pending: 0, error: 0, stale: 0, latestLastDate: "",
+    monthlyQualified: 0, monthlyNotQualified: 0, monthlyNoData: 0,
+  };
   for (const { stock, calc } of withCalc) {
     const st = statusOf(calc);
     s[st] = (s[st] || 0) + 1;
     if (stock.stats && stock.stats.stale) s.stale++;
     const ld = calc.lastDate || "";
     if (ld > s.latestLastDate) s.latestLastDate = ld;
+    const mt = calcMonthlyTurnover(stock);
+    if (!mt.latest) s.monthlyNoData++;
+    else if (mt.latest.qualified) s.monthlyQualified++;
+    else s.monthlyNotQualified++;
   }
   return s;
 }
@@ -662,6 +751,12 @@ function renderSummaryCards(withCalc) {
       cls: "err",
     },
     { label: "⏳ 未更新", value: s.stale, sub: s.stale ? "落後最後完成交易日" : "全部最新", cls: s.stale ? "warn" : "info" },
+    {
+      label: "📊 最新月均換手達標",
+      value: `${s.monthlyQualified}/${s.monthlyQualified + s.monthlyNotQualified}`,
+      sub: `門檻 > 0.05%${s.monthlyNoData ? ` · ${s.monthlyNoData} 隻無數據` : ""}`,
+      cls: "info",
+    },
     { label: "🎯 剩餘交易日 R", value: R + " 天", sub: `目標日 ${targetDate || "—"}（由 ${base || "—"} 起）`, cls: "info" },
     { label: "目標日均流通市值", value: fmt(targetCirc, 1) + " 億", sub: `起始日 ${startDate || "—"}`, cls: "info" },
   ];
@@ -926,6 +1021,8 @@ function renderDetail() {
   addItem(rightBody, "結果", calc.dataError ? "—" : `${calc.premiumPct >= 0 ? "+" : ""}${calc.premiumPct.toFixed(1)}%`, "verify");
   grid.appendChild(right);
 
+  renderMonthlyTurnoverDetail(stock);
+
   // === 覆寫事件 ===
   paramBody.querySelectorAll(".ovr-date").forEach((inp) => {
     inp.addEventListener("change", function () {
@@ -961,6 +1058,36 @@ function renderDetail() {
   });
 
   if (typeof setupDetailActions === "function") setupDetailActions(stock, calc);
+}
+
+function renderMonthlyTurnoverDetail(stock) {
+  const wrap = $("monthlyTurnoverSection");
+  if (!wrap) return;
+  const mt = calcMonthlyTurnover(stock);
+  if (!mt.months.length) {
+    wrap.innerHTML =
+      '<div class="card-title">📊 月平均換手率</div><div class="monthly-empty">未有日線資料，未能計算月平均換手率。</div>';
+    return;
+  }
+  const rowsHtml = mt.months
+    .map((m) => {
+      const note = m.incomplete ? `未完整月份${m.asOfDate ? " · 截至 " + esc(m.asOfDate) : ""}` : "";
+      return (
+        `<tr class="${m.incomplete ? "current-month" : ""}">` +
+        `<td>${esc(m.month)}</td>` +
+        `<td class="num">${m.tradingDays}</td>` +
+        `<td class="num" title="原始值 ${m.avgTurnoverPct.toFixed(6)}%">${m.avgTurnoverPct.toFixed(3)}%</td>` +
+        `<td>${monthlyBadgeHtml(m)}</td>` +
+        `<td>${esc(note)}</td>` +
+        `</tr>`
+      );
+    })
+    .join("");
+  wrap.innerHTML =
+    `<div class="card-title">📊 月平均換手率 <span class="hint">每日換手率＝volume ÷ 流通股數 × 100%；月平均＝當月每日算術平均；volume=0 計 0%；門檻 &gt; 0.05%</span></div>` +
+    `<div class="monthly-table-wrap"><table class="monthly-table">` +
+    `<thead><tr><th>月份</th><th class="num">交易日數</th><th class="num">月均換手率</th><th>狀態</th><th>備註</th></tr></thead>` +
+    `<tbody>${rowsHtml}</tbody></table></div>`;
 }
 
 function afterParamsChanged() {

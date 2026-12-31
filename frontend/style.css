@@ -802,6 +802,47 @@ td.action-cell {
   opacity: 1;
 }
 
+/* 月平均換手率 */
+.month-turnover-cell {
+  white-space: nowrap;
+}
+.monthly-turnover-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #e0e0e0);
+}
+.monthly-turnover-section .card-title {
+  margin-bottom: 8px;
+}
+.monthly-table-wrap {
+  overflow-x: auto;
+}
+.monthly-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.monthly-table th,
+.monthly-table td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border, #e6e6e6);
+}
+.monthly-table th.num,
+.monthly-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.monthly-table tr.current-month {
+  background: rgba(255, 152, 0, 0.1);
+  font-weight: 600;
+}
+.monthly-empty {
+  color: var(--text-muted, #888);
+  font-size: 12px;
+  padding: 6px 0;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .detail-grid {

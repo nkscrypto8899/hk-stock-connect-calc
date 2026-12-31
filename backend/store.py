@@ -450,9 +450,15 @@ def compute_result(
         status = "pending"
     else:
         status = calc_mod.classify(calc.get("premiumPct"), data_error or None)
+    expected_last = str(stats.get("expectedLastDate") or "")
+    monthly_turnover = calc_mod.calc_monthly_turnover(
+        df if df is not None else [],
+        expected_last_date=expected_last,
+    )
     result = dict(calc)
     result.update(
         {
+            "monthlyTurnover": monthly_turnover,
             "code": code,
             "displayCode": meta.get("displayCode") or _display_code(code),
             "name": meta.get("name") or code,
@@ -484,6 +490,9 @@ def summary_from_results(results: list[dict[str, Any]]) -> dict[str, Any]:
         "error": 0,
         "stale": 0,
         "latestLastDate": "",
+        "monthlyQualified": 0,
+        "monthlyNotQualified": 0,
+        "monthlyNoData": 0,
     }
     for r in results:
         st = r.get("status") or "error"
@@ -493,6 +502,13 @@ def summary_from_results(results: list[dict[str, Any]]) -> dict[str, Any]:
         ld = str(r.get("lastDate") or "")
         if ld > out["latestLastDate"]:
             out["latestLastDate"] = ld
+        latest_month = (r.get("monthlyTurnover") or {}).get("latest")
+        if not latest_month:
+            out["monthlyNoData"] += 1
+        elif latest_month.get("qualified"):
+            out["monthlyQualified"] += 1
+        else:
+            out["monthlyNotQualified"] += 1
     return out
 
 
