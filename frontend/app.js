@@ -446,7 +446,7 @@ function buildOverviewRows() {
       calc.dataError ? "" : calc.requiredPrice.toFixed(4),
       calc.dataError ? "" : calc.premiumPct.toFixed(2),
       lm ? lm.month : "",
-      lm ? lm.avgTurnoverPct.toFixed(4) : "",
+      lm ? lm.avgTurnoverPct.toFixed(3) : "",
       lm ? lm.tradingDays : "",
       lm ? (lm.qualified ? "達標" : "未達標") : "",
       lm ? (lm.incomplete ? "是" : "否") : "",
