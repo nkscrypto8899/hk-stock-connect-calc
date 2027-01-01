@@ -1,7 +1,7 @@
 {
- "last_run_at": "2027-01-01T01:16:39+08:00",
- "last_run_hkt": "2027-01-01 01:16 HKT",
- "last_run_date": "2027-01-01",
+ "last_run_at": "2027-01-02T01:30:05+08:00",
+ "last_run_hkt": "2027-01-02 01:30 HKT",
+ "last_run_date": "2027-01-02",
  "last_completed_trade_date": "2026-12-31",
  "last_watchlist": [
   "HK.00400",
@@ -32,17 +32,17 @@
   "monthlyNoData": 0
  },
  "last_refresh": {
-  "at": "2027-01-01T01:16:32+08:00",
+  "at": "2027-01-02T01:30:00+08:00",
   "total": 13,
   "success": 13,
   "pending": 0,
   "failed": 0,
-  "history_start": "2025-01-01",
+  "history_start": "2025-01-02",
   "pending_codes": [],
   "errors": []
  },
  "last_export": {
-  "at": "2027-01-01T01:16:39+08:00",
+  "at": "2027-01-02T01:30:05+08:00",
   "stocks": 13,
   "rows": 2181,
   "docs_dir": "docs"
